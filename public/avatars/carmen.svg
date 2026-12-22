@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Avatar de Carmen">
+  <defs>
+    <clipPath id="c"><circle cx="48" cy="48" r="48"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F28A73"/><stop offset="1" stop-color="#D85B45"/></linearGradient>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="96" height="96" fill="url(#bg)"/>
+    <circle cx="78" cy="18" r="24" fill="#FFC0AF" opacity=".45"/>
+    <circle cx="14" cy="82" r="24" fill="#B33E2C" opacity=".3"/>
+    <path d="M10 98c1-18 15-28 38-28s37 10 38 28z" fill="#FFF4E3"/>
+    <path d="M38 71c6 6 14 6 20 0l2 9-12 10-12-10z" fill="#0E7C74"/>
+    <rect x="41" y="55" width="14" height="18" rx="6.5" fill="#E7B08C"/>
+    <path d="M24 49c0-21 9-34 24-34s24 13 24 34c0 9-2 15-6 19H30c-4-4-6-10-6-19z" fill="#5A3324"/>
+    <ellipse cx="48" cy="46" rx="17" ry="20" fill="#F3C7A4"/>
+    <path d="M29 43c1-16 8-24 19-24 12 0 18 9 19 24-3-8-7-12-12-14-4 5-14 8-26 8z" fill="#6B3D2B"/>
+    <path d="M31 45c-3 3-3 9 0 13M65 45c3 3 3 9 0 13" stroke="#6B3D2B" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <path d="M42.5 49.5c1.8-1.5 3.5-1.5 5 0M53.5 49.5c1.5-1.5 3.2-1.5 5 0" stroke="#4A2A1E" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+    <ellipse cx="40" cy="45" rx="2.1" ry="2.5" fill="#2A1A14"/>
+    <ellipse cx="56" cy="45" rx="2.1" ry="2.5" fill="#2A1A14"/>
+    <circle cx="40.7" cy="44.1" r=".75" fill="#fff"/>
+    <circle cx="56.7" cy="44.1" r=".75" fill="#fff"/>
+    <path d="M45.5 50c1.5 2 3.5 2 5 0" stroke="#D49572" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <path d="M42 56.5c4 4 8 4 12 0" stroke="#B2453F" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="35.5" cy="52.5" r="3.2" fill="#EE8F7B" opacity=".45"/>
+    <circle cx="60.5" cy="52.5" r="3.2" fill="#EE8F7B" opacity=".45"/>
+    <circle cx="31.5" cy="57" r="2" fill="#FFF4E3"/>
+    <circle cx="64.5" cy="57" r="2" fill="#FFF4E3"/>
+  </g>
+</svg>

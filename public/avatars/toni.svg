@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Avatar de Toni">
+  <defs>
+    <clipPath id="c"><circle cx="48" cy="48" r="48"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7B6BA8"/><stop offset="1" stop-color="#4C3E75"/></linearGradient>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="96" height="96" fill="url(#bg)"/>
+    <circle cx="18" cy="18" r="24" fill="#B5A7DD" opacity=".4"/>
+    <circle cx="86" cy="78" r="24" fill="#342857" opacity=".45"/>
+    <path d="M8 98c2-19 16-28 40-28s38 9 40 28z" fill="#D9A441"/>
+    <path d="M38 71c6 6 14 6 20 0l3 9-13 10-13-10z" fill="#F4EEE4"/>
+    <rect x="41" y="55" width="14" height="18" rx="6.5" fill="#C9926D"/>
+    <path d="M29 43c0-16 8-27 19-27s19 11 19 27v5H29z" fill="#B9B7B2"/>
+    <ellipse cx="30.5" cy="47" rx="3.2" ry="4.5" fill="#C9926D"/>
+    <ellipse cx="65.5" cy="47" rx="3.2" ry="4.5" fill="#C9926D"/>
+    <ellipse cx="48" cy="46" rx="17" ry="20" fill="#E3B38F"/>
+    <path d="M31 41c1-13 7-21 17-21 9 0 15 6 17 18-4-3-8-3-13-2-6 1-13 4-21 5z" fill="#C9C7C2"/>
+    <path d="M41.5 50c1.8-1.5 3.6-1.5 5.4 0M51 50c1.8-1.5 3.6-1.5 5.4 0" stroke="#6E6A63" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="40" cy="45.5" rx="2" ry="2.3" fill="#2E221B"/>
+    <ellipse cx="56" cy="45.5" rx="2" ry="2.3" fill="#2E221B"/>
+    <circle cx="40.7" cy="44.7" r=".7" fill="#fff"/>
+    <circle cx="56.7" cy="44.7" r=".7" fill="#fff"/>
+    <path d="M45.5 50.5c1.5 1.8 3.5 1.8 5 0" stroke="#B98261" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <path d="M42 56.5c4 3.2 8 3.2 12 0" stroke="#8E4B3A" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+    <circle cx="35.5" cy="52.5" r="3" fill="#D98B74" opacity=".4"/>
+    <circle cx="60.5" cy="52.5" r="3" fill="#D98B74" opacity=".4"/>
+  </g>
+</svg>

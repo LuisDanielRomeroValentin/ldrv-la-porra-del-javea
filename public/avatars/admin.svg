@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Avatar de Pau">
+  <defs>
+    <clipPath id="c"><circle cx="48" cy="48" r="48"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B4467"/><stop offset="1" stop-color="#0B2238"/></linearGradient>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="96" height="96" fill="url(#bg)"/>
+    <circle cx="78" cy="18" r="24" fill="#3A769F" opacity=".45"/>
+    <circle cx="14" cy="82" r="22" fill="#071827" opacity=".45"/>
+    <path d="M8 98c2-19 16-28 40-28s38 9 40 28z" fill="#0E7C74"/>
+    <path d="M38 71c6 6 14 6 20 0l3 9-13 10-13-10z" fill="#F4EEE4"/>
+    <path d="M47 74l4 7-3 5-3-5z" fill="#E85D45"/>
+    <rect x="41" y="55" width="14" height="18" rx="6.5" fill="#D8A17C"/>
+    <path d="M28 43c0-17 8-28 20-28s20 11 20 28v5H28z" fill="#2C2624"/>
+    <ellipse cx="30.5" cy="47" rx="3.2" ry="4.5" fill="#D8A17C"/>
+    <ellipse cx="65.5" cy="47" rx="3.2" ry="4.5" fill="#D8A17C"/>
+    <ellipse cx="48" cy="46" rx="17" ry="20" fill="#EDBF9B"/>
+    <path d="M31 42c1-14 8-23 17-23 10 0 17 9 18 23-4-7-9-11-18-11-8 0-13 4-17 11z" fill="#2C2624"/>
+    <g fill="none" stroke="#17324D" stroke-width="2.2">
+      <rect x="33" y="40.5" width="13" height="9" rx="4.5"/>
+      <rect x="50" y="40.5" width="13" height="9" rx="4.5"/>
+      <path d="M46 45h4M33 44l-3 1M63 44l3 1"/>
+    </g>
+    <ellipse cx="40" cy="45.5" rx="1.8" ry="2.1" fill="#231915"/>
+    <ellipse cx="56" cy="45.5" rx="1.8" ry="2.1" fill="#231915"/>
+    <path d="M45.5 50.5c1.5 1.8 3.5 1.8 5 0" stroke="#BE8564" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <path d="M42 56.5c4 3.4 8 3.4 12 0" stroke="#9C453D" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Avatar de Diego">
+  <defs>
+    <clipPath id="c"><circle cx="48" cy="48" r="48"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3E7CB1"/><stop offset="1" stop-color="#234E78"/></linearGradient>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="96" height="96" fill="url(#bg)"/>
+    <circle cx="18" cy="20" r="24" fill="#79B4E3" opacity=".4"/>
+    <circle cx="86" cy="76" r="24" fill="#17395A" opacity=".4"/>
+    <path d="M8 98c2-19 16-28 40-28s38 9 40 28z" fill="#3F7D4E"/>
+    <path d="M38 71c6 7 14 7 20 0l3 9-13 10-13-10z" fill="#F4EEE4"/>
+    <rect x="41" y="55" width="14" height="18" rx="6.5" fill="#DFA983"/>
+    <path d="M29 44c0-17 7-28 19-28s19 11 19 28v5H29z" fill="#5A3A26"/>
+    <ellipse cx="30.5" cy="47" rx="3.2" ry="4.5" fill="#DFA983"/>
+    <ellipse cx="65.5" cy="47" rx="3.2" ry="4.5" fill="#DFA983"/>
+    <ellipse cx="48" cy="46" rx="17" ry="20" fill="#F0C5A0"/>
+    <path d="M31 42c0-13 7-22 17-22 8 0 14 4 17 12-3 0-6 1-9 4-3-3-8-4-14-3-4 1-8 4-11 9z" fill="#5A3A26"/>
+    <path d="M43 50c1.6-1.4 3.2-1.4 4.8 0M53.2 50c1.6-1.4 3.2-1.4 4.8 0" stroke="#4C3020" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+    <ellipse cx="40" cy="45.5" rx="2" ry="2.4" fill="#2B1C15"/>
+    <ellipse cx="56" cy="45.5" rx="2" ry="2.4" fill="#2B1C15"/>
+    <circle cx="40.7" cy="44.7" r=".7" fill="#fff"/>
+    <circle cx="56.7" cy="44.7" r=".7" fill="#fff"/>
+    <path d="M45.5 50.5c1.5 1.8 3.5 1.8 5 0" stroke="#CE9270" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <path d="M42 56.5c4 3.4 8 3.4 12 0" stroke="#A64E45" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+    <circle cx="35.5" cy="52.5" r="3" fill="#EE917B" opacity=".4"/>
+    <circle cx="60.5" cy="52.5" r="3" fill="#EE917B" opacity=".4"/>
+  </g>
+</svg>

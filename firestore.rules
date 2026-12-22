@@ -1,0 +1,196 @@
+rules_version = '2';
+
+// La Porra del Jávea · Reglas de seguridad de Cloud Firestore
+//
+// - Lectura pública: calendario, clasificación publicada, usuarios (nombre,
+//   email y foto), publicidad y ajustes públicos.
+// - Los pronósticos de partidos abiertos son privados: solo su autor y la
+//   administración pueden leerlos. Al cerrarse un partido con resultado, la
+//   administración publica una copia en `publicPredictions` para el ranking.
+// - Solo la administración (email verificado) puede escribir partidos,
+//   resultados, publicidad, medios y datos de prueba.
+// - Los registros de acceso se pueden crear desde la web, pero solo la
+//   administración puede leerlos o borrarlos.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // En producción solo está habilitado el proveedor Google (email verificado
+    // por Google). No actives Email/Password en la consola de Firebase.
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email.lower() == 'luisromerovalentin@gmail.com';
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function hasAcceptedTerms() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.termsAcceptedAt != null;
+    }
+
+    function validGoal(value) {
+      return value is int && value >= 0 && value <= 20;
+    }
+
+    // ---------- Ajustes públicos (términos, publicidad, etc.) ----------
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- Usuarios / perfiles ----------
+    match /users/{userId} {
+      allow read: if true;
+
+      allow create: if isAdmin()
+        || (isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'name', 'email', 'picture', 'provider', 'createdAt', 'updatedAt',
+          'lastLoginAt', 'termsAcceptedAt', 'termsVersion', 'testData'
+        ])
+        && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.provider == 'google'
+        && request.resource.data.testData == false
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 80);
+
+      allow update: if isAdmin()
+        || (isOwner(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'name', 'picture', 'updatedAt', 'lastLoginAt',
+            'termsAcceptedAt', 'termsVersion'
+          ])
+          && request.resource.data.email == resource.data.email
+          && request.resource.data.provider == resource.data.provider
+          && request.resource.data.testData == resource.data.testData
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 80);
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Partidos ----------
+    match /matches/{matchId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- Pronósticos privados ----------
+    // Un usuario solo puede leer y escribir los suyos, y solo mientras el
+    // partido no haya empezado ni tenga resultado.
+    match /predictions/{predictionId} {
+      allow read: if isAdmin()
+        || (isSignedIn() && (resource == null || resource.data.userId == request.auth.uid));
+
+      allow create: if isAdmin()
+        || (isSignedIn()
+          && hasAcceptedTerms()
+          && predictionId == request.resource.data.matchId + '_' + request.auth.uid
+          && request.resource.data.keys().hasOnly([
+            'matchId', 'userId', 'homeGoals', 'awayGoals',
+            'createdAt', 'updatedAt', 'testData'
+          ])
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.testData == false
+          && request.resource.data.matchId is string
+          && validGoal(request.resource.data.homeGoals)
+          && validGoal(request.resource.data.awayGoals)
+          && get(/databases/$(database)/documents/matches/$(request.resource.data.matchId)).data.kickoffAt > request.time
+          && get(/databases/$(database)/documents/matches/$(request.resource.data.matchId)).data.homeGoals == null);
+
+      allow update: if isAdmin()
+        || (isSignedIn()
+          && hasAcceptedTerms()
+          && resource.data.userId == request.auth.uid
+          && request.resource.data.matchId == resource.data.matchId
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.testData == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'homeGoals', 'awayGoals', 'updatedAt'
+          ])
+          && validGoal(request.resource.data.homeGoals)
+          && validGoal(request.resource.data.awayGoals)
+          && get(/databases/$(database)/documents/matches/$(resource.data.matchId)).data.kickoffAt > request.time
+          && get(/databases/$(database)/documents/matches/$(resource.data.matchId)).data.homeGoals == null);
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Pronósticos publicados de partidos con resultado ----------
+    // Los escribe la administración al guardar un resultado y alimentan el ranking.
+    match /publicPredictions/{predictionId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- Contador público de pronósticos por partido ----------
+    match /matchStats/{matchId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        || (isSignedIn()
+          && hasAcceptedTerms()
+          && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
+          && request.resource.data.count == 1);
+      allow update: if isAdmin()
+        || (isSignedIn()
+          && hasAcceptedTerms()
+          && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
+          && request.resource.data.count == resource.data.count + 1);
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Medios publicitarios (imágenes y PDF troceados) ----------
+    match /publicityMedia/{mediaId} {
+      allow read: if true;
+      allow write: if isAdmin();
+
+      match /chunks/{chunkId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+
+    // ---------- Registro de accesos (solo lectura para administración) ----------
+    match /accessLogs/{logId} {
+      allow read: if isAdmin();
+
+      allow create: if request.resource.data.keys().hasOnly([
+          'type', 'uid', 'email', 'path', 'createdAt', 'testData', 'visitorId'
+        ])
+        && request.resource.data.type in ['visit', 'login']
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.testData == false
+        && request.resource.data.path is string
+        && request.resource.data.path.size() <= 120
+        && request.resource.data.visitorId is string
+        && request.resource.data.visitorId.size() >= 8
+        && request.resource.data.visitorId.size() <= 64
+        && (
+          (request.resource.data.type == 'visit'
+            && request.resource.data.uid == null
+            && request.resource.data.email == null)
+          || (isSignedIn()
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.email == request.auth.token.email.lower())
+        );
+
+      allow update, delete: if isAdmin();
+    }
+
+    // Todo lo no contemplado queda cerrado por defecto.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
