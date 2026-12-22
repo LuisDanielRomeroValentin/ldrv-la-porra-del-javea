@@ -4888,6 +4888,19 @@ p {
   box-shadow: var(--shadow-sm);
 }
 
+.admin-subtabs {
+  margin-bottom: 18px;
+}
+
+.admin-subtabs + .admin-section,
+.admin-subtabs + .insights-cards {
+  margin-top: 0;
+}
+
+.admin-subtabs + .insights-export-bar {
+  margin-top: 0;
+}
+
 .admin-role-tag--test {
   background: var(--gold-soft);
   color: var(--gold-deep);

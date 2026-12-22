@@ -1329,11 +1329,28 @@
       if (log.uid && !lastAccessByUid.has(log.uid)) lastAccessByUid.set(log.uid, log.createdAt);
     }
 
+    // Las visitas anónimas previas a un inicio de sesión comparten `visitorId`
+    // con el login posterior. Las asociamos para mostrar de quién eran.
+    const userByVisitorId = new Map();
+    for (const log of logs) {
+      if (!log.visitorId || (!log.uid && !log.email) || userByVisitorId.has(log.visitorId)) continue;
+      const user =
+        (log.uid && rawUsersById.get(log.uid)) || (log.email && usersByEmail.get(log.email)) || null;
+      if (user) userByVisitorId.set(log.visitorId, user);
+      else userByVisitorId.set(log.visitorId, { name: '', email: log.email || '' });
+    }
+
     const access = logs.map((log) => {
-      const user = (log.uid && rawUsersById.get(log.uid)) || (log.email && usersByEmail.get(log.email));
+      const directUser =
+        (log.uid && rawUsersById.get(log.uid)) || (log.email && usersByEmail.get(log.email));
+      const linkedUser =
+        !directUser && log.visitorId ? userByVisitorId.get(log.visitorId) || null : null;
+      const user = directUser || linkedUser;
       return {
         ...log,
         name: user ? user.name || '' : '',
+        email: log.email || (linkedUser ? linkedUser.email || null : null),
+        linked: Boolean(!directUser && linkedUser),
       };
     });
 

@@ -30,8 +30,16 @@
     'adminHub.tabInsights': 'Estadísticas e informes',
     'adminHub.tabPublicity': 'Publicidad',
     'adminHub.tabTestData': 'Datos de prueba',
+    'adminHub.matchesSubTabsAria': 'Secciones de partidos y usuarios',
+    'adminHub.matchesSubTabMatches': 'Partidos y resultados',
+    'adminHub.matchesSubTabUsers': 'Usuarios',
 
     // Estadísticas e informes
+    'insights.tabsAria': 'Secciones de estadísticas',
+    'insights.tabOverview': 'Resumen',
+    'insights.tabMatchdays': 'Jornadas',
+    'insights.tabUsers': 'Usuarios',
+    'insights.tabAccess': 'Accesos',
     'insights.title': 'Estadísticas e informes',
     'insights.lead':
       'Consulta la participación real, los pronósticos guardados y los accesos a la web. Desde aquí puedes descargar informes en CSV para analizarlos o compartirlos.',
@@ -107,6 +115,7 @@
     'insights.showingRecentAccess': 'Mostrando los últimos {shown} de {total} accesos.',
     'insights.participationAria': '{pct} % de participación',
     'insights.anonymous': 'Visitante anónimo',
+    'insights.linkedVisitor': 'Identificado por su inicio de sesión posterior',
     'insights.csvExported': 'Informe CSV descargado.',
 
     // Publicidad
@@ -243,8 +252,16 @@
     'adminHub.tabInsights': 'Statistics and reports',
     'adminHub.tabPublicity': 'Advertising',
     'adminHub.tabTestData': 'Test data',
+    'adminHub.matchesSubTabsAria': 'Matches and users sections',
+    'adminHub.matchesSubTabMatches': 'Matches and results',
+    'adminHub.matchesSubTabUsers': 'Users',
 
     // Statistics and reports
+    'insights.tabsAria': 'Statistics sections',
+    'insights.tabOverview': 'Overview',
+    'insights.tabMatchdays': 'Matchdays',
+    'insights.tabUsers': 'Users',
+    'insights.tabAccess': 'Access',
     'insights.title': 'Statistics and reports',
     'insights.lead':
       'Check real participation, saved predictions and website access. You can download CSV reports here for analysis or sharing.',
@@ -320,6 +337,7 @@
     'insights.showingRecentAccess': 'Showing the latest {shown} of {total} access events.',
     'insights.participationAria': '{pct}% participation',
     'insights.anonymous': 'Anonymous visitor',
+    'insights.linkedVisitor': 'Matched by their later sign-in',
     'insights.csvExported': 'CSV report downloaded.',
 
     // Advertising
