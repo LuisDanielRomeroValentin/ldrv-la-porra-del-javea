@@ -1771,13 +1771,11 @@
   }
 
   function renderPredictionsSection() {
-    const viewer = ui.state.viewer;
     const next = getOpenMatches()[0] ?? null;
     const head = `
-      <div class="section-head section-head--center">
+      <div class="section-head section-head--center predictions-head">
         <span class="eyebrow eyebrow--coral">${t('predictions.eyebrow')}</span>
         <h2 class="section-title" id="pronosticos-title">${t('predictions.title')}</h2>
-        <p class="section-lead">${t('predictions.lead')}</p>
       </div>
     `;
 
@@ -1786,11 +1784,11 @@
         <section class="section section--predictions" id="pronosticos" aria-labelledby="pronosticos-title">
           <div class="container">
             ${head}
-            <div class="predictions-empty predictions-empty--page">
-              <span class="predictor-empty-icon">${ICON.calendar}</span>
-              <h3>${t('predictions.noMatchTitle')}</h3>
-              <p>${t('predictions.noMatchText')}</p>
-              <a class="btn btn-outline btn-sm" href="#calendario">${t('predictions.viewCalendar')} ${ICON.arrowRight}</a>
+            <div class="prediction-board">
+              <div class="predictions-empty">
+                <h3>${t('predictions.noMatchTitle')}</h3>
+                <p>${t('predictions.noMatchText')}</p>
+              </div>
             </div>
           </div>
         </section>
@@ -1800,42 +1798,22 @@
     const breakdown = Array.isArray(next.predictionBreakdown) ? next.predictionBreakdown : [];
     const totalVotes = breakdown.reduce((sum, row) => sum + (Number(row.count) || 0), 0);
     const total = Math.max(Number(next.predictionCount) || 0, totalVotes);
-    const viewerPick = next.myPrediction
-      ? `${Number(next.myPrediction.homeGoals)}-${Number(next.myPrediction.awayGoals)}`
-      : null;
-    const savedLabel = t(
-      total === 1 ? 'predictions.savedOneHtml' : 'predictions.savedManyHtml',
-      { count: total },
-    );
-    const cta = viewer
-      ? `<button class="btn btn-primary btn-block" type="button" data-scroll-to="jugar">${t(next.myPrediction ? 'predictions.ctaEdit' : 'predictions.ctaPlay')} ${ICON.arrowRight}</button>`
-      : `<button class="btn btn-primary btn-block" type="button" data-open-login>${t('predictions.ctaGuest')} ${ICON.arrowRight}</button>`;
 
-    let boardBody;
+    let body;
     if (breakdown.length > 0) {
-      boardBody = `
+      body = `
         <ol class="prediction-list" aria-label="${esc(t('predictions.listAria'))}">
           ${breakdown
-            .map((row, index) => {
+            .map((row) => {
               const count = Number(row.count) || 0;
-              const key = `${row.homeGoals}-${row.awayGoals}`;
-              const isMine = viewerPick === key;
               const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
-              const barWidth = totalVotes > 0 ? Math.max(5, pct) : 0;
               return `
-                <li class="prediction-row${isMine ? ' is-viewer' : ''}">
-                  <span class="prediction-rank" aria-hidden="true">${index + 1}</span>
-                  <div class="prediction-score-wrap">
-                    <span class="prediction-score">${row.homeGoals} – ${row.awayGoals}</span>
-                    ${isMine ? `<span class="prediction-you">${t('predictions.yourPick')}</span>` : ''}
-                  </div>
-                  <div class="prediction-bar" aria-hidden="true">
-                    <span style="width:${barWidth}%"></span>
-                  </div>
-                  <div class="prediction-count">
+                <li class="prediction-row">
+                  <span class="prediction-score">${row.homeGoals} – ${row.awayGoals}</span>
+                  <span class="prediction-count">
                     <strong>${tPlural(count, 'predictions.votesOne', 'predictions.votesMany')}</strong>
                     <small>${t('predictions.share', { pct })}</small>
-                  </div>
+                  </span>
                 </li>
               `;
             })
@@ -1843,17 +1821,15 @@
         </ol>
       `;
     } else if (total > 0) {
-      boardBody = `
+      body = `
         <div class="predictions-empty">
-          <span class="predictor-empty-icon">${ICON.ball}</span>
           <h3>${t('predictions.pendingTitle')}</h3>
           <p>${t('predictions.pendingText')}</p>
         </div>
       `;
     } else {
-      boardBody = `
+      body = `
         <div class="predictions-empty">
-          <span class="predictor-empty-icon">${ICON.ball}</span>
           <h3>${t('predictions.emptyTitle')}</h3>
           <p>${t('predictions.emptyText')}</p>
         </div>
@@ -1864,47 +1840,7 @@
       <section class="section section--predictions" id="pronosticos" aria-labelledby="pronosticos-title">
         <div class="container">
           ${head}
-          <div class="predictions-grid">
-            <article class="prediction-match-card">
-              <div class="prediction-match-top">
-                <span class="status-pill status-pill--open">
-                  <span class="status-dot"></span>${t('ticket.open')}
-                </span>
-                <span class="prediction-matchday">${esc(t('common.matchday', { n: next.matchday }))}</span>
-              </div>
-              <div class="prediction-match-teams">
-                <div class="prediction-match-team">
-                  ${teamBadge(next.homeTeam)}
-                  <strong>${esc(next.homeTeam)}</strong>
-                </div>
-                <span class="prediction-match-vs" aria-hidden="true">VS</span>
-                <div class="prediction-match-team">
-                  ${teamBadge(next.awayTeam)}
-                  <strong>${esc(next.awayTeam)}</strong>
-                </div>
-              </div>
-              <div class="prediction-match-meta">
-                <span>${ICON.calendar} ${esc(kickoffDate(next.kickoffAt))}</span>
-                <span>${ICON.clock} ${esc(kickoffTimeLabel(next.kickoffAt))}</span>
-              </div>
-              <div class="prediction-match-count">
-                <span class="closes-chip">${ICON.clock} ${t('predictor.closesIn')} <strong data-countdown-short="${esc(next.kickoffAt)}">.</strong></span>
-              </div>
-              <div class="prediction-match-total">${savedLabel}</div>
-              ${cta}
-            </article>
-            <div class="prediction-board">
-              <div class="prediction-board-head">
-                <div>
-                  <span class="eyebrow eyebrow--gold">${t('predictions.boardEyebrow')}</span>
-                  <h3>${t('predictions.boardTitle')}</h3>
-                </div>
-                <span class="prediction-privacy">${ICON.lock} ${t('predictions.privacy')}</span>
-              </div>
-              ${boardBody}
-              <p class="prediction-live">${ICON.refresh} ${t('predictions.liveNote')}</p>
-            </div>
-          </div>
+          <div class="prediction-board">${body}</div>
         </div>
       </section>
     `;
