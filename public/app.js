@@ -999,6 +999,11 @@
     const primaryCta = viewer
       ? `<button class="btn btn-primary btn-lg" type="button" data-scroll-to="jugar">${t('hero.ctaGoPrediction')} ${ICON.arrowRight}</button>`
       : `<button class="btn btn-primary btn-lg" type="button" data-open-login>${t('hero.ctaMake')} ${ICON.arrowRight}</button>`;
+    const actionPanel = viewer
+      ? renderPredictorCard()
+      : next
+        ? renderTicket(next)
+        : renderEmptyTicket();
 
     return `
       <section class="hero" id="inicio">
@@ -1022,43 +1027,23 @@
               <span class="trust-item">${ICON.check} ${t('hero.trustByFan')}</span>
             </div>
           </div>
-          ${next ? renderTicket(next) : renderEmptyTicket()}
+          <div class="hero-action" id="jugar">
+            ${actionPanel}
+          </div>
         </div>
       </section>
     `;
   }
 
   function renderTicket(next) {
-    const viewer = ui.state.viewer;
-    const mine = next.myPrediction;
-    let footer = '';
-
-    if (viewer && mine) {
-      footer = `
-        <div class="ticket-saved">
-          <span>${t('ticket.yourPrediction')}</span>
-          <span class="ticket-pick">${mine.homeGoals} – ${mine.awayGoals}</span>
-        </div>
-        <button class="btn btn-ghost btn-sm" type="button" data-scroll-to="jugar">${t('ticket.change')}</button>
-      `;
-    } else if (viewer) {
-      footer = `
-        <span class="ticket-note">${t('ticket.noteNone')}</span>
-        <button class="btn btn-primary btn-sm" type="button" data-scroll-to="jugar">${t('ticket.playNow')}</button>
-      `;
-    } else {
-      const count = next.predictionCount;
-      const note =
-        count === 0
-          ? t('ticket.firstNote')
-          : count === 1
-            ? t('ticket.oneFanHtml')
-            : t('ticket.manyFansHtml', { count });
-      footer = `
-        <span class="ticket-note">${note}</span>
-        <button class="btn btn-dark btn-sm" type="button" data-open-login>${t('ticket.loginPlay')}</button>
-      `;
-    }
+    const count = next.predictionCount;
+    const note =
+      count === 0
+        ? t('ticket.firstNote')
+        : count === 1
+          ? t('ticket.oneFanHtml')
+          : t('ticket.manyFansHtml', { count });
+    const footer = `<span class="ticket-note">${note}</span>`;
 
     return `
       <div class="match-ticket-wrap">
@@ -1768,6 +1753,9 @@
               )
               .join('')}
           </div>
+          <div class="how-rules">
+            ${renderRulesCard()}
+          </div>
           <details class="info-details formula-details">
             <summary>
               <span>${ICON.calculator} ${t('formula.detailsSummary')}</span>
@@ -1841,7 +1829,7 @@
   function renderHome() {
     const route = getPublicRoute();
     const content = {
-      home: [renderHero(), renderPlaySection()],
+      home: [renderHero()],
       calendar: [renderCalendarSection({ expanded: true })],
       ranking: [renderRankingSection()],
       how: [renderHowSection()],
