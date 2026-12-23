@@ -162,6 +162,7 @@
     footerMode: $('#footer-mode'),
     footerVersion: $('#footer-version'),
     footerVersionDate: $('#footer-version-date'),
+    topbarVersion: $('#topbar-version'),
     footerLoginBtn: $('.footer-col [data-open-login]'),
     toastRegion: $('#toast-region'),
 
@@ -959,10 +960,17 @@
         ? t('footer.modeDemo')
         : t('footer.modeDefault');
     }
+    const version = window.PORRA_VERSION || {};
+    const label = String(version.version || '').trim() || 'v0.1';
+    const formatted = formatVersionDate(version.updated);
+    const commit = String(version.commit || '').trim();
+    if (els.topbarVersion) {
+      els.topbarVersion.textContent = label;
+      els.topbarVersion.title = formatted
+        ? `${t('footer.versionTitle', { date: formatted })}${commit ? ` · ${commit}` : ''}`
+        : t('footer.versionLabel');
+    }
     if (els.footerVersionDate) {
-      const version = window.PORRA_VERSION || {};
-      const formatted = formatVersionDate(version.updated);
-      const commit = String(version.commit || '').trim();
       els.footerVersionDate.textContent = [formatted, commit].filter(Boolean).join(' · ') || '—';
       if (els.footerVersion) {
         els.footerVersion.title = formatted

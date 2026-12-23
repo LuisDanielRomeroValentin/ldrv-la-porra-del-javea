@@ -22,7 +22,7 @@ El proyecto conserva además el modo local con Express (`server/` + `data/db.jso
 - **Publicidad configurable sin tocar código:** banner y/o pop-up; solo frase, solo logo, logo + frase, imagen PNG/JPG o PDF; activación, enlace y frecuencia `oncePerSession` desde el panel admin.
 - **Datos de prueba gestionables:** importar el calendario real 2026/27, crear una jornada de ejemplo con perfiles y pronósticos de prueba y borrar solo esos datos con un botón.
 - **Aviso legal visible:** pastilla «Proyecto independiente», subtítulo «No oficial · Sin ánimo de lucro», aviso en el pie y bases con la declaración expresa de no afiliación.
-- **Portada clara para principiantes:** la vista de inicio muestra solo la portada con el próximo partido y la zona de juego; Calendario, Clasificación y Cómo funciona tienen vistas propias enlazadas desde la cabecera. En el pie se muestra de forma discreta la versión estable publicada (fecha y hora peninsulares + commit corto), que el workflow actualiza en cada despliegue.
+- **Portada clara para principiantes:** la vista de inicio muestra solo la portada con el próximo partido y la zona de juego; Calendario, Clasificación y Cómo funciona tienen vistas propias enlazadas desde la cabecera. En la barra superior se muestra de forma discreta la versión simple (`v0.1`) y en el pie la fecha y el commit del despliegue; el workflow actualiza ambos datos y añade cache-busting a los recursos en cada publicación.
 
 ## Arquitectura
 
