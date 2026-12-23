@@ -19,11 +19,11 @@ El proyecto conserva además el modo local con Express (`server/` + `data/db.jso
 - **Puntuación:** 3 puntos por resultado exacto, 1 punto por acierto de signo y 0 por fallo.
 - **Clasificación:** media ajustada `(puntos + 3) / (partidos + 4)`, sin mínimo de jornadas. Desempates: media ajustada → más partidos puntuados → más resultados exactos → más aciertos de signo → orden alfabético.
 - **Ranking público:** podio con medallas, foto y correo visibles, más tabla completa.
-- **Administración:** CRUD de partidos y resultados, usuarios, pronósticos, estadísticas de uso, accesos, informes y exportaciones CSV de usuarios, jornadas, pronósticos y accesos.
+- **Administración:** menú lateral/tabs por secciones (Partidos, Participantes, Estadísticas, Publicidad y Datos de prueba), CRUD de partidos y resultados, usuarios, pronósticos, estadísticas de uso, accesos, informes y exportaciones CSV de usuarios, jornadas, pronósticos y accesos.
 - **Publicidad configurable sin tocar código:** banner y/o pop-up; solo frase, solo logo, logo + frase, imagen PNG/JPG o PDF; activación, enlace y frecuencia `oncePerSession` desde el panel admin.
 - **Datos de prueba gestionables:** importar el calendario real 2026/27, crear una jornada de ejemplo con perfiles y pronósticos de prueba y borrar solo esos datos con un botón.
 - **Aviso legal visible:** pastilla «Proyecto independiente», subtítulo «No oficial · Sin ánimo de lucro», aviso en el pie y bases con la declaración expresa de no afiliación.
-- **Portada clara para principiantes:** la vista de inicio integra en una sola portada el próximo partido (para invitados) o el formulario de pronóstico (para quienes ya entran), sin repetir otra sección de juego debajo. El menú se ordena como **Inicio, Pronósticos, Clasificación, Cómo funciona y Calendario**, cada uno con su vista propia; las reglas de puntuación viven en Cómo funciona. En la barra superior se muestra de forma discreta la versión simple (`v0.1`) y en el pie la fecha y el commit del despliegue; el workflow actualiza ambos datos y añade cache-busting a los recursos en cada publicación.
+- **Portada clara para principiantes:** la vista de inicio integra en una sola portada el próximo partido (para invitados) o el formulario de pronóstico (para quienes ya entran), sin repetir otra sección de juego debajo ni añadir botones que alejen el formulario en móvil: los textos y el pronóstico caben en el primer pantallazo. El menú se ordena como **Inicio, Pronósticos, Clasificación, Cómo funciona y Calendario**, cada uno con su vista propia; las reglas de puntuación viven en Cómo funciona. En la barra superior se muestra de forma discreta la versión simple (`v0.1`) y en el pie la fecha y el commit del despliegue; el workflow actualiza ambos datos y añade cache-busting a los recursos en cada publicación.
 
 ## Arquitectura
 
@@ -246,7 +246,7 @@ npm test
 
 Las 24 pruebas usan una base de datos temporal y no tocan `data/db.json`. Cubren puntuación y desempates, clasificación demo, login demo y aceptación de bases, cierre de pronósticos, apertura exclusiva del próximo partido, flujo de resultado 2-1 en la J16 con recálculo del podio, CRUD de partidos, reinicio de demo, protección de rutas de administración, control de origen y configuración. Los tests de API usan un reloj fijo para que los estados abierto / próximamente / cerrado / finalizado sean deterministas.
 
-La variante Firebase se valida con los emuladores de Auth y Firestore y Chrome real: carga anónima sin datos, login y bases, panel admin con 4 pestañas, importación de 30 partidos, creación y borrado selectivo de datos de prueba, publicidad con frase/logo/imagen/PDF y validaciones, pronóstico privado por REST, resultado 2-1, publicación en `publicPredictions`, CRUD manual, estadísticas y exportaciones CSV, cambio ES/EN y diseño responsive.
+La variante Firebase se valida con los emuladores de Auth y Firestore y Chrome real: carga anónima sin datos, login y bases, panel admin con menú de 5 secciones y sub-pestañas internas, importación de 30 partidos, creación y borrado selectivo de datos de prueba, publicidad con frase/logo/imagen/PDF y validaciones, pronóstico privado por REST, resultado 2-1, publicación en `publicPredictions`, CRUD manual, estadísticas y exportaciones CSV, cambio ES/EN y diseño responsive.
 
 ## Antes de publicar de verdad
 

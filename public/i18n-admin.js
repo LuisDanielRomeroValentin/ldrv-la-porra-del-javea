@@ -24,15 +24,26 @@
     'errors.DATOS_PRUEBA_YA_EXISTEN': 'Ya hay datos de prueba creados. Bórralos antes de volver a crearlos.',
     'errors.CONFLICTO': 'La operación ha entrado en conflicto con otro cambio. Recarga e inténtalo de nuevo.',
 
-    // Panel de administración: pestañas
+    // Panel de administración: menú de secciones
+    'adminHub.title': 'Panel de administración',
+    'adminHub.lead':
+      'Elige una sección para gestionar los partidos y resultados, las personas participantes, las estadísticas, la publicidad o los datos de prueba.',
+    'adminHub.navTitle': 'Secciones',
+    'adminHub.navAria': 'Menú de administración',
     'adminHub.tabsAria': 'Secciones de administración',
-    'adminHub.tabMatches': 'Partidos y resultados',
-    'adminHub.tabInsights': 'Estadísticas e informes',
+    'adminHub.tabMatches': 'Partidos',
+    'adminHub.tabMatchesDesc': 'Jornadas, estados y resultados',
+    'adminHub.tabUsers': 'Participantes',
+    'adminHub.tabUsersDesc': 'Perfiles, bases y actividad',
+    'adminHub.tabInsights': 'Estadísticas',
+    'adminHub.tabInsightsDesc': 'Participación, accesos y CSV',
     'adminHub.tabPublicity': 'Publicidad',
+    'adminHub.tabPublicityDesc': 'Banner y ventana emergente',
     'adminHub.tabTestData': 'Datos de prueba',
-    'adminHub.matchesSubTabsAria': 'Secciones de partidos y usuarios',
-    'adminHub.matchesSubTabMatches': 'Partidos y resultados',
-    'adminHub.matchesSubTabUsers': 'Usuarios',
+    'adminHub.tabTestDataDesc': 'Calendario y perfiles de ejemplo',
+    'adminHub.matchesTitle': 'Partidos y resultados',
+    'adminHub.matchesLead':
+      'Publica cada partido con su jornada, fecha y hora. Cuando acabe, introduce el resultado y la clasificación se recalcula sola.',
 
     // Estadísticas e informes
     'insights.tabsAria': 'Secciones de estadísticas',
@@ -247,15 +258,26 @@
     'errors.DATOS_PRUEBA_YA_EXISTEN': 'Test data already exists. Delete it before creating it again.',
     'errors.CONFLICTO': 'The operation conflicted with another change. Reload and try again.',
 
-    // Admin panel: tabs
+    // Admin panel: section menu
+    'adminHub.title': 'Administration panel',
+    'adminHub.lead':
+      'Choose a section to manage matches and results, participants, statistics, advertising or test data.',
+    'adminHub.navTitle': 'Sections',
+    'adminHub.navAria': 'Administration menu',
     'adminHub.tabsAria': 'Administration sections',
-    'adminHub.tabMatches': 'Matches and results',
-    'adminHub.tabInsights': 'Statistics and reports',
+    'adminHub.tabMatches': 'Matches',
+    'adminHub.tabMatchesDesc': 'Matchdays, statuses and results',
+    'adminHub.tabUsers': 'Participants',
+    'adminHub.tabUsersDesc': 'Profiles, terms and activity',
+    'adminHub.tabInsights': 'Statistics',
+    'adminHub.tabInsightsDesc': 'Participation, access and CSV',
     'adminHub.tabPublicity': 'Advertising',
+    'adminHub.tabPublicityDesc': 'Banner and pop-up window',
     'adminHub.tabTestData': 'Test data',
-    'adminHub.matchesSubTabsAria': 'Matches and users sections',
-    'adminHub.matchesSubTabMatches': 'Matches and results',
-    'adminHub.matchesSubTabUsers': 'Users',
+    'adminHub.tabTestDataDesc': 'Calendar and sample profiles',
+    'adminHub.matchesTitle': 'Matches and results',
+    'adminHub.matchesLead':
+      'Publish each match with its matchday, date and time. When it finishes, enter the result and the standings recalculate themselves.',
 
     // Statistics and reports
     'insights.tabsAria': 'Statistics sections',

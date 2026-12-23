@@ -114,6 +114,9 @@
     ball: svg('<circle cx="12" cy="12" r="9"/><path d="m12 8 3 2.2-1.1 3.5h-3.8L9 10.2zM12 3v5M4.2 9.5l4.8.7M19.8 9.5 15 10.2M7 19.5l3.1-5.8M17 19.5l-3.1-5.8"/>'),
     alert: svg('<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.5 17.5A2 2 0 0 0 4.2 20h15.6a2 2 0 0 0 1.7-2.5L13.7 3.9a2 2 0 0 0-3.4 0z"/>'),
     mail: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
+    chart: svg('<path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 2 5-6"/>'),
+    megaphone: svg('<path d="m3 11 18-5v12L3 13z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>'),
+    database: svg('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/>'),
   };
 
   // ---------- Estado de la interfaz ----------
@@ -125,7 +128,6 @@
     predictor: { matchId: null, home: 0, away: 0, saved: null, dirty: false },
     adminFilter: 'all',
     adminSection: 'matches',
-    adminMatchesTab: 'matches',
     insightsTab: 'overview',
     insights: null,
     insightsLoading: false,
@@ -996,9 +998,11 @@
   function renderHero() {
     const viewer = ui.state.viewer;
     const next = getOpenMatches()[0];
-    const primaryCta = viewer
-      ? `<button class="btn btn-primary btn-lg" type="button" data-scroll-to="jugar">${t('hero.ctaGoPrediction')} ${ICON.arrowRight}</button>`
-      : `<button class="btn btn-primary btn-lg" type="button" data-open-login>${t('hero.ctaMake')} ${ICON.arrowRight}</button>`;
+    const loginCta = viewer
+      ? ''
+      : `<div class="hero-ctas">
+          <button class="btn btn-primary btn-lg" type="button" data-open-login>${t('hero.ctaMake')} ${ICON.arrowRight}</button>
+        </div>`;
     const actionPanel = viewer
       ? renderPredictorCard()
       : next
@@ -1017,10 +1021,7 @@
             <p class="hero-lead hero-lead--mobile">
               ${t('hero.leadMobile')}
             </p>
-            <div class="hero-ctas">
-              ${primaryCta}
-              <a class="btn btn-outline btn-lg" href="#clasificacion">${t('common.viewStandings')}</a>
-            </div>
+            ${loginCta}
             <div class="trust-row">
               <span class="trust-item">${ICON.check} ${t('hero.trustFree')}</span>
               <span class="trust-item">${ICON.check} ${t('hero.trustNoBetting')}</span>
@@ -1804,12 +1805,18 @@
       body = `
         <ol class="prediction-list" aria-label="${esc(t('predictions.listAria'))}">
           ${breakdown
-            .map((row) => {
+            .map((row, index) => {
               const count = Number(row.count) || 0;
               const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+              const barWidth = totalVotes > 0 ? Math.max(5, pct) : 0;
+              const rank = Math.min(index + 1, 4);
               return `
-                <li class="prediction-row">
+                <li class="prediction-row prediction-row--${rank}">
+                  <span class="prediction-rank" aria-hidden="true">${index + 1}</span>
                   <span class="prediction-score">${row.homeGoals} – ${row.awayGoals}</span>
+                  <div class="prediction-bar" aria-hidden="true">
+                    <span style="width:${barWidth}%"></span>
+                  </div>
                   <span class="prediction-count">
                     <strong>${tPlural(count, 'predictions.votesOne', 'predictions.votesMany')}</strong>
                     <small>${t('predictions.share', { pct })}</small>
@@ -2157,8 +2164,7 @@
      ADMINISTRACIÓN FIREBASE: PARTIDOS, ESTADÍSTICAS, PUBLICIDAD Y DATOS DE PRUEBA
      ========================================================================== */
 
-  const ADMIN_SECTIONS = ['matches', 'insights', 'publicity', 'testdata'];
-  const ADMIN_MATCHES_TABS = ['matches', 'users'];
+  const ADMIN_SECTIONS = ['matches', 'users', 'insights', 'publicity', 'testdata'];
   const INSIGHTS_TABS = ['overview', 'matchdays', 'users', 'access'];
   const PUBLICITY_FORMAT_KEYS = [
     ['text', 'publicity.formatText'],
@@ -2168,76 +2174,57 @@
     ['pdf', 'publicity.formatPdf'],
   ];
 
-  function renderAdminMatchesMarkup(admin) {
-    const { totals, users } = admin;
-    const subtab = ADMIN_MATCHES_TABS.includes(ui.adminMatchesTab) ? ui.adminMatchesTab : 'matches';
-    const subtabs = [
-      { key: 'matches', label: t('adminHub.matchesSubTabMatches'), count: totals.matches },
-      { key: 'users', label: t('adminHub.matchesSubTabUsers'), count: totals.users },
-    ];
-    const subtabsHtml = `
-      <div class="admin-tabs admin-subtabs" role="tablist" aria-label="${esc(t('adminHub.matchesSubTabsAria'))}">
-        ${subtabs
-          .map(
-            (tab) => `<button class="admin-tab ${tab.key === subtab ? 'is-active' : ''}" type="button"
-              role="tab" aria-selected="${tab.key === subtab}" data-admin-subtab="${tab.key}">
-              ${esc(tab.label)}<span class="admin-tab-count">${tab.count}</span>
-            </button>`,
-          )
+  function renderAdminUsersMarkup(admin) {
+    const { users } = admin;
+    return `
+      <div class="admin-section-head">
+        <h2>${t('admin.usersTitle')}</h2>
+        <p>${t('admin.usersLead')}</p>
+      </div>
+      <div class="admin-users-card" role="table" aria-label="${esc(t('admin.usersTitle'))}">
+        <div class="admin-user-head" role="row">
+          <div role="columnheader">${t('admin.colUser')}</div>
+          <div role="columnheader">${t('admin.colPlayed')}</div>
+          <div class="admin-col-hide-md" role="columnheader">${t('admin.colExact')}</div>
+          <div class="admin-col-hide-md" role="columnheader">${t('admin.colPoints')}</div>
+          <div role="columnheader">${t('admin.colAverage')}</div>
+          <div class="admin-col-hide-sm" role="columnheader">${t('admin.colTerms')}</div>
+        </div>
+        ${users
+          .map((user) => {
+            const stats = user.stats;
+            const roleClass = user.role === 'admin' ? '' : ' admin-role-tag--user';
+            const roleLabel =
+              user.role === 'admin' ? t('common.adminTag') : t('admin.roleFan');
+            const testTag = user.testData
+              ? `<span class="admin-role-tag admin-role-tag--test">${esc(t('insights.tagTest'))}</span>`
+              : '';
+            return `
+              <div class="admin-user-row" role="row">
+                <div class="admin-user-cell" role="cell">
+                  ${avatarHtml(user, '', t('avatar.photo', { name: user.name }))}
+                  <div class="admin-user-text">
+                    <div class="admin-user-name">${esc(user.name)}<span class="admin-role-tag${roleClass}">${esc(roleLabel)}</span>${testTag}</div>
+                    <div class="admin-user-email">${esc(user.email)}</div>
+                  </div>
+                </div>
+                <div class="admin-num" role="cell">${stats ? stats.played : 0}</div>
+                <div class="admin-num admin-col-hide-md" role="cell">${stats ? stats.exacts : 0}</div>
+                <div class="admin-num admin-col-hide-md" role="cell">${stats ? stats.points : 0}</div>
+                <div class="admin-num admin-num--score" role="cell">${stats ? fmtScore(stats.weightedScore) : '—'}</div>
+                <div class="admin-terms admin-col-hide-sm ${user.termsAccepted ? '' : 'admin-terms--pending'}" role="cell">
+                  ${user.termsAccepted ? `${ICON.check} v${esc(user.termsVersion)}` : t('admin.termsPending')}
+                </div>
+              </div>
+            `;
+          })
           .join('')}
       </div>
     `;
+  }
 
-    if (subtab === 'users') {
-      return `${subtabsHtml}
-        <div class="admin-section">
-          <div class="admin-section-head">
-            <h2>${t('admin.usersTitle')}</h2>
-            <p>${t('admin.usersLead')}</p>
-          </div>
-          <div class="admin-users-card" role="table" aria-label="${esc(t('admin.usersTitle'))}">
-            <div class="admin-user-head" role="row">
-              <div role="columnheader">${t('admin.colUser')}</div>
-              <div role="columnheader">${t('admin.colPlayed')}</div>
-              <div class="admin-col-hide-md" role="columnheader">${t('admin.colExact')}</div>
-              <div class="admin-col-hide-md" role="columnheader">${t('admin.colPoints')}</div>
-              <div role="columnheader">${t('admin.colAverage')}</div>
-              <div class="admin-col-hide-sm" role="columnheader">${t('admin.colTerms')}</div>
-            </div>
-            ${users
-              .map((user) => {
-                const stats = user.stats;
-                const roleClass = user.role === 'admin' ? '' : ' admin-role-tag--user';
-                const roleLabel =
-                  user.role === 'admin' ? t('common.adminTag') : t('admin.roleFan');
-                const testTag = user.testData
-                  ? `<span class="admin-role-tag admin-role-tag--test">${esc(t('insights.tagTest'))}</span>`
-                  : '';
-                return `
-                  <div class="admin-user-row" role="row">
-                    <div class="admin-user-cell" role="cell">
-                      ${avatarHtml(user, '', t('avatar.photo', { name: user.name }))}
-                      <div class="admin-user-text">
-                        <div class="admin-user-name">${esc(user.name)}<span class="admin-role-tag${roleClass}">${esc(roleLabel)}</span>${testTag}</div>
-                        <div class="admin-user-email">${esc(user.email)}</div>
-                      </div>
-                    </div>
-                    <div class="admin-num" role="cell">${stats ? stats.played : 0}</div>
-                    <div class="admin-num admin-col-hide-md" role="cell">${stats ? stats.exacts : 0}</div>
-                    <div class="admin-num admin-col-hide-md" role="cell">${stats ? stats.points : 0}</div>
-                    <div class="admin-num admin-num--score" role="cell">${stats ? fmtScore(stats.weightedScore) : '—'}</div>
-                    <div class="admin-terms admin-col-hide-sm ${user.termsAccepted ? '' : 'admin-terms--pending'}" role="cell">
-                      ${user.termsAccepted ? `${ICON.check} v${esc(user.termsVersion)}` : t('admin.termsPending')}
-                    </div>
-                  </div>
-                `;
-              })
-              .join('')}
-          </div>
-        </div>
-      `;
-    }
-
+  function renderAdminMatchesMarkup(admin) {
+    const { totals } = admin;
     const matches = [...ui.state.matches].sort(adminMatchSort);
     const filters = [
       { key: 'all', label: t('admin.filterAll'), count: totals.matches, test: () => true },
@@ -2256,7 +2243,14 @@
       finished: t('admin.emptyFinished'),
     };
 
-    return `${subtabsHtml}
+    return `
+      <div class="admin-section-head admin-section-head--split">
+        <div>
+          <h2>${t('adminHub.matchesTitle')}</h2>
+          <p>${t('adminHub.matchesLead')}</p>
+        </div>
+        <button class="btn btn-primary" id="new-match-btn" type="button">${ICON.plus} ${t('admin.newMatch')}</button>
+      </div>
       <div class="admin-stats" aria-label="${esc(t('admin.summaryAria'))}">
         <div class="admin-stat admin-stat--highlight">
           <div class="admin-stat-value">${totals.open}</div>
@@ -3159,23 +3153,43 @@
     }
     const section = ADMIN_SECTIONS.includes(ui.adminSection) ? ui.adminSection : 'matches';
     const tabs = [
-      { key: 'matches', label: t('adminHub.tabMatches') },
-      { key: 'insights', label: t('adminHub.tabInsights') },
-      { key: 'publicity', label: t('adminHub.tabPublicity') },
-      { key: 'testdata', label: t('adminHub.tabTestData') },
+      {
+        key: 'matches',
+        icon: ICON.calendar,
+        label: t('adminHub.tabMatches'),
+        desc: t('adminHub.tabMatchesDesc'),
+      },
+      {
+        key: 'users',
+        icon: ICON.user,
+        label: t('adminHub.tabUsers'),
+        desc: t('adminHub.tabUsersDesc'),
+      },
+      {
+        key: 'insights',
+        icon: ICON.chart,
+        label: t('adminHub.tabInsights'),
+        desc: t('adminHub.tabInsightsDesc'),
+      },
+      {
+        key: 'publicity',
+        icon: ICON.megaphone,
+        label: t('adminHub.tabPublicity'),
+        desc: t('adminHub.tabPublicityDesc'),
+      },
+      {
+        key: 'testdata',
+        icon: ICON.database,
+        label: t('adminHub.tabTestData'),
+        desc: t('adminHub.tabTestDataDesc'),
+      },
     ];
     let content = '';
     if (section === 'matches') content = renderAdminMatchesMarkup(admin);
+    else if (section === 'users') content = renderAdminUsersMarkup(admin);
     else if (section === 'insights') content = renderAdminInsightsSection();
     else if (section === 'publicity') content = renderAdminPublicitySection();
     else if (section === 'testdata') content = renderAdminTestDataSection(admin);
-
-    const headAction =
-      section === 'matches'
-        ? `<div class="admin-head-actions">
-            <button class="btn btn-primary" id="new-match-btn" type="button">${ICON.plus} ${t('admin.newMatch')}</button>
-          </div>`
-        : '';
 
     els.viewAdmin.innerHTML = `
       <section class="admin-view" aria-labelledby="admin-title">
@@ -3183,22 +3197,33 @@
           <div class="admin-head">
             <div>
               <span class="eyebrow">${t('admin.eyebrow')}</span>
-              <h1 class="admin-title" id="admin-title">${t('admin.title')}</h1>
-              <p class="section-lead">${t('admin.lead')}</p>
+              <h1 class="admin-title" id="admin-title">${t('adminHub.title')}</h1>
+              <p class="section-lead">${t('adminHub.lead')}</p>
             </div>
-            ${headAction}
           </div>
-          <div class="admin-hub-tabs" role="tablist" aria-label="${esc(t('adminHub.tabsAria'))}">
-            ${tabs
-              .map(
-                (tab) => `<button class="admin-hub-tab ${tab.key === section ? 'is-active' : ''}" type="button"
-                  role="tab" aria-selected="${tab.key === section}" data-admin-section="${tab.key}">
-                  ${esc(tab.label)}
-                </button>`,
-              )
-              .join('')}
+          <div class="admin-layout">
+            <aside class="admin-sidebar" aria-label="${esc(t('adminHub.navAria'))}">
+              <div class="admin-sidebar-title">${t('adminHub.navTitle')}</div>
+              <div class="admin-hub-tabs" role="tablist" aria-orientation="vertical" aria-label="${esc(t('adminHub.tabsAria'))}">
+                ${tabs
+                  .map(
+                    (tab) => `<button class="admin-hub-tab ${tab.key === section ? 'is-active' : ''}" type="button"
+                      id="admin-tab-${tab.key}" role="tab" aria-selected="${tab.key === section}" aria-controls="admin-panel"
+                      data-admin-section="${tab.key}">
+                      <span class="admin-hub-tab-icon">${tab.icon}</span>
+                      <span class="admin-hub-tab-text">
+                        <strong>${esc(tab.label)}</strong>
+                        <small>${esc(tab.desc)}</small>
+                      </span>
+                    </button>`,
+                  )
+                  .join('')}
+              </div>
+            </aside>
+            <div class="admin-main" id="admin-panel" role="tabpanel" aria-labelledby="admin-tab-${section}">
+              ${content}
+            </div>
           </div>
-          ${content}
         </div>
       </section>
     `;
@@ -3272,7 +3297,6 @@
       ui.insightsLoading = false;
       ui.insightsError = '';
       ui.adminSection = 'matches';
-      ui.adminMatchesTab = 'matches';
       ui.insightsTab = 'overview';
       ui.publicityPopupShown = false;
     }
@@ -3732,7 +3756,6 @@
       closeDialog('match-dialog');
       if (!editingId) {
         ui.adminFilter = 'all';
-        ui.adminMatchesTab = 'matches';
       }
       setState(next, { resetPredictor: true });
       const isFuture = Date.parse(kickoffAt) > Date.now();
@@ -4267,15 +4290,6 @@
           } else {
             renderAdmin();
           }
-        }
-        return;
-      }
-      const matchesTabBtn = event.target.closest('[data-admin-subtab]');
-      if (matchesTabBtn) {
-        const key = matchesTabBtn.dataset.adminSubtab;
-        if (ADMIN_MATCHES_TABS.includes(key)) {
-          ui.adminMatchesTab = key;
-          renderAdmin();
         }
         return;
       }
