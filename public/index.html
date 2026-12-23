@@ -22,6 +22,7 @@
     <script src="i18n.js" defer></script>
     <script src="i18n-admin.js" defer></script>
     <script src="firebase-backend.js" defer></script>
+    <script src="version.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -137,7 +138,14 @@
         </div>
         <div class="footer-bottom">
           <span>© <span id="footer-year">2026</span> <span data-i18n="footer.copyright">La Porra del Jávea · Sin ánimo de lucro</span></span>
-          <span id="footer-mode">Hecho con tiempo y sin apuestas</span>
+          <span class="footer-meta">
+            <span id="footer-mode">Hecho con tiempo y sin apuestas</span>
+            <span class="footer-version" id="footer-version">
+              <span class="footer-version-dot" aria-hidden="true"></span>
+              <span data-i18n="footer.versionLabel">Versión estable</span>
+              <span class="footer-version-date" id="footer-version-date">—</span>
+            </span>
+          </span>
         </div>
       </div>
     </footer>

@@ -22,7 +22,7 @@ El proyecto conserva además el modo local con Express (`server/` + `data/db.jso
 - **Publicidad configurable sin tocar código:** banner y/o pop-up; solo frase, solo logo, logo + frase, imagen PNG/JPG o PDF; activación, enlace y frecuencia `oncePerSession` desde el panel admin.
 - **Datos de prueba gestionables:** importar el calendario real 2026/27, crear una jornada de ejemplo con perfiles y pronósticos de prueba y borrar solo esos datos con un botón.
 - **Aviso legal visible:** pastilla «Proyecto independiente», subtítulo «No oficial · Sin ánimo de lucro», aviso en el pie y bases con la declaración expresa de no afiliación.
-- **Portada clara para principiantes:** cabecera fija con menú desplegable de tres líneas, portada compacta con botón grande de acceso con Google, calendario plegado por defecto (también en escritorio), fórmula y nota de clasificación plegadas para no saturar, y login en hoja inferior en móvil; aviso específico si el enlace se abre desde WhatsApp, Instagram u otra app integrada, y respaldo con redirección si el navegador bloquea la ventana de Google.
+- **Portada clara para principiantes:** la vista de inicio muestra solo la portada con el próximo partido y la zona de juego; Calendario, Clasificación y Cómo funciona tienen vistas propias enlazadas desde la cabecera. En el pie se muestra de forma discreta la versión estable publicada (fecha y hora peninsulares + commit corto), que el workflow actualiza en cada despliegue.
 
 ## Arquitectura
 
@@ -211,6 +211,7 @@ public/
   i18n.js                    textos ES/EN generales
   i18n-admin.js              textos ES/EN de admin, publicidad, informes y prueba
   seed-data.js               calendario y datos de ejemplo para el cliente
+  version.js                 fecha y commit de la última publicación visible en el pie
   avatars/                   avatares SVG propios
   favicon.svg                icono de marca
 server/

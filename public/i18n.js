@@ -37,6 +37,8 @@
     'footer.copyright': 'La Porra del Jávea · Sin ánimo de lucro',
     'footer.modeDefault': 'Hecho con tiempo y sin apuestas',
     'footer.modeDemo': 'Entorno de demostración · calendario informativo y cuentas de ejemplo',
+    'footer.versionLabel': 'Versión estable',
+    'footer.versionTitle': 'Última versión estable publicada: {date} (hora peninsular)',
 
     'common.close': 'Cerrar',
     'common.cancel': 'Cancelar',
@@ -624,6 +626,8 @@
     'footer.copyright': 'La Porra del Jávea · Non-profit',
     'footer.modeDefault': 'Made with time and no bets',
     'footer.modeDemo': 'Demo environment · informational calendar and sample accounts',
+    'footer.versionLabel': 'Stable release',
+    'footer.versionTitle': 'Latest stable release published: {date} (Spanish mainland time)',
 
     'common.close': 'Close',
     'common.cancel': 'Cancel',

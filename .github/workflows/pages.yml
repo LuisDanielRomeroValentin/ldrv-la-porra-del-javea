@@ -27,6 +27,17 @@ jobs:
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Sellar versión visible en el pie
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          UPDATED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          cat > public/version.js <<EOF
+          window.PORRA_VERSION = {
+            commit: '${SHORT_SHA}',
+            updated: '${UPDATED}',
+          };
+          EOF
+
       - name: Subir la web estática (public/)
         uses: actions/upload-pages-artifact@v3
         with:

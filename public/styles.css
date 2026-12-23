@@ -472,6 +472,11 @@ p {
   color: var(--ink);
 }
 
+.nav-link.is-active {
+  background: rgba(12, 35, 56, 0.09);
+  color: var(--ink);
+}
+
 .nav-link--admin {
   background: var(--teal-soft);
   color: var(--teal-dark);
@@ -2899,6 +2904,37 @@ p {
   padding-top: 22px;
   color: rgba(255, 255, 255, 0.48);
   font-size: 0.76rem;
+}
+
+.footer-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.footer-version {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.4);
+  white-space: nowrap;
+}
+
+.footer-version-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: #63d3a6;
+  box-shadow: 0 0 0 2px rgba(99, 211, 166, 0.14);
+}
+
+.footer-version-date {
+  color: rgba(255, 255, 255, 0.5);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
 }
 
 /* ---------- Modales ---------- */

@@ -121,6 +121,7 @@
   const ui = {
     lang: getInitialLanguage(),
     state: null,
+    renderedRoute: null,
     predictor: { matchId: null, home: 0, away: 0, saved: null, dirty: false },
     adminFilter: 'all',
     adminSection: 'matches',
@@ -159,6 +160,8 @@
     publicityPdfBody: $('#publicity-pdf-body'),
     footerYear: $('#footer-year'),
     footerMode: $('#footer-mode'),
+    footerVersion: $('#footer-version'),
+    footerVersionDate: $('#footer-version-date'),
     footerLoginBtn: $('.footer-col [data-open-login]'),
     toastRegion: $('#toast-region'),
 
@@ -929,12 +932,43 @@
     `;
   }
 
+  function formatVersionDate(iso) {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '';
+    try {
+      const parts = new Intl.DateTimeFormat(ui.lang === 'en' ? 'en-GB' : 'es-ES', {
+        timeZone: 'Europe/Madrid',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      }).formatToParts(date);
+      const get = (type) => parts.find((part) => part.type === type)?.value || '';
+      return `${get('day')}/${get('month')}/${get('year')} · ${get('hour')}:${get('minute')}`;
+    } catch {
+      return date.toISOString().slice(0, 16).replace('T', ' · ');
+    }
+  }
+
   function updateFooter() {
     if (els.footerYear) els.footerYear.textContent = String(new Date().getFullYear());
     if (els.footerMode) {
       els.footerMode.textContent = ui.state.app.demoMode
         ? t('footer.modeDemo')
         : t('footer.modeDefault');
+    }
+    if (els.footerVersionDate) {
+      const version = window.PORRA_VERSION || {};
+      const formatted = formatVersionDate(version.updated);
+      const commit = String(version.commit || '').trim();
+      els.footerVersionDate.textContent = [formatted, commit].filter(Boolean).join(' · ') || '—';
+      if (els.footerVersion) {
+        els.footerVersion.title = formatted
+          ? t('footer.versionTitle', { date: formatted })
+          : '';
+      }
     }
   }
 
@@ -1382,7 +1416,7 @@
     `;
   }
 
-  function renderCalendarSection() {
+  function renderCalendarSection({ expanded = false } = {}) {
     const { matches, app } = ui.state;
     const calendar = app.calendar ?? {
       competition: 'Lliga Comunitat · Grup Sud',
@@ -1423,15 +1457,15 @@
             class="btn btn-soft calendar-toggle"
             type="button"
             data-toggle-calendar
-            aria-expanded="false"
+            aria-expanded="${expanded ? 'true' : 'false'}"
             aria-controls="calendar-rounds"
           >
-            <span data-calendar-toggle-label>${t('calendar.showAll')}</span>
+            <span data-calendar-toggle-label>${t(expanded ? 'calendar.hideAll' : 'calendar.showAll')}</span>
             <span class="calendar-toggle-icon" aria-hidden="true">${ICON.plus}</span>
           </button>
           ${
             ordered.length
-              ? `<div class="calendar-rounds" id="calendar-rounds">
+              ? `<div class="calendar-rounds${expanded ? ' is-open' : ''}" id="calendar-rounds">
                   ${renderCalendarRound(t('calendar.firstRound'), firstRound, next)}
                   ${renderCalendarRound(t('calendar.secondRound'), secondRound, next, { highlightNext: true })}
                 </div>`
@@ -1768,14 +1802,45 @@
     `;
   }
 
+  const PUBLIC_ROUTES = {
+    '#inicio': 'home',
+    '#jugar': 'home',
+    '#calendario': 'calendar',
+    '#clasificacion': 'ranking',
+    '#como-funciona': 'how',
+  };
+
+  function getPublicRoute() {
+    return PUBLIC_ROUTES[location.hash || '#inicio'] || 'home';
+  }
+
+  function updateNavActive(route) {
+    const target = {
+      home: '#inicio',
+      calendar: '#calendario',
+      ranking: '#clasificacion',
+      how: '#como-funciona',
+      admin: '#admin',
+    }[route];
+    $$('.site-nav .nav-link').forEach((link) => {
+      const active = Boolean(target) && link.getAttribute('href') === target;
+      link.classList.toggle('is-active', active);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
   function renderHome() {
-    els.viewHome.innerHTML = [
-      renderHero(),
-      renderPlaySection(),
-      renderCalendarSection(),
-      renderRankingSection(),
-      renderHowSection(),
-    ].join('');
+    const route = getPublicRoute();
+    const content = {
+      home: [renderHero(), renderPlaySection()],
+      calendar: [renderCalendarSection({ expanded: true })],
+      ranking: [renderRankingSection()],
+      how: [renderHowSection()],
+    };
+    els.viewHome.innerHTML = (content[route] || content.home).join('');
+    ui.renderedRoute = route;
+    updateNavActive(route);
     // Rellena de inmediato las cuentas atrás para que no quede un «…» inicial.
     updateCountdowns();
   }
@@ -3075,6 +3140,7 @@
     if (hash === '#admin') {
       if (!isAdmin) {
         history.replaceState(null, '', '#inicio');
+        renderHome();
         els.viewHome.hidden = false;
         els.viewAdmin.hidden = true;
         renderPublicity();
@@ -3082,6 +3148,7 @@
       }
       els.viewHome.hidden = true;
       els.viewAdmin.hidden = false;
+      updateNavActive('admin');
       renderAdmin();
       renderPublicity();
       if (scroll) window.scrollTo({ top: 0, behavior: scroll === 'smooth' ? 'smooth' : 'auto' });
@@ -3090,16 +3157,20 @@
 
     els.viewHome.hidden = false;
     els.viewAdmin.hidden = true;
+    updateNavActive(getPublicRoute());
     renderPublicity();
 
     if (scroll) {
       const id = hash.replace('#', '');
-      if (!id || id === 'inicio') {
+      const route = getPublicRoute();
+      if (!id || id === 'inicio' || route !== 'home') {
         window.scrollTo({ top: 0, behavior: scroll === 'smooth' ? 'smooth' : 'auto' });
       } else {
         const target = document.getElementById(id);
         if (target) {
           target.scrollIntoView({ behavior: scroll === 'smooth' ? 'smooth' : 'auto', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: scroll === 'smooth' ? 'smooth' : 'auto' });
         }
       }
     }
@@ -4228,11 +4299,12 @@
           showToast(t('auth.adminOnlyToast'), 'error');
         }
         history.replaceState(null, '', '#inicio');
-        els.viewHome.hidden = false;
-        els.viewAdmin.hidden = true;
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderHome();
+        applyRoute({ scroll: 'smooth' });
         return;
       }
+      const routeChanged = getPublicRoute() !== ui.renderedRoute;
+      if (routeChanged) renderHome();
       applyRoute({ scroll: 'smooth' });
     });
 
