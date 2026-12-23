@@ -1407,8 +1407,6 @@
           time: esc(kickoffTimeLabel(next.kickoffAt)),
         })
       : t('calendar.noNext');
-    const sourceUrl = calendar.sourceUrl || '#';
-
     return `
       <section class="section section--calendar" id="calendario" aria-labelledby="calendario-title">
         <div class="container">
@@ -1420,14 +1418,6 @@
                 ${esc(t('calendar.leadBase', { competition: calendar.competition, season: app.season }))} ${nextSentence}
               </p>
             </div>
-            <a class="calendar-source" href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(t('calendar.sourceAria'))}">
-              <span class="calendar-source-icon">${ICON.calendar}</span>
-              <span class="calendar-source-text">
-                <strong>${t('calendar.sourceTitle')}</strong>
-                <span>${esc(calendar.source || 'FFCV')} · ${esc(calendar.competition)}</span>
-              </span>
-              ${ICON.arrowRight}
-            </a>
           </div>
           <button
             class="btn btn-soft calendar-toggle"
