@@ -134,19 +134,31 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // ---------- Contador público de pronósticos por partido ----------
+    // ---------- Contador y reparto anónimo de marcadores por partido ----------
+    // Guarda solo el total y cuántas veces se repite cada marcador (sin usuarios).
     match /matchStats/{matchId} {
       allow read: if true;
       allow create: if isAdmin()
         || (isSignedIn()
           && hasAcceptedTerms()
-          && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
-          && request.resource.data.count == 1);
+          && request.resource.data.keys().hasOnly(['count', 'scores', 'updatedAt'])
+          && request.resource.data.count == 1
+          && request.resource.data.scores is map
+          && request.resource.data.scores.size() == 1
+          && get(/databases/$(database)/documents/matches/$(matchId)).data.kickoffAt > request.time
+          && get(/databases/$(database)/documents/matches/$(matchId)).data.homeGoals == null);
       allow update: if isAdmin()
         || (isSignedIn()
           && hasAcceptedTerms()
-          && request.resource.data.keys().hasOnly(['count', 'updatedAt'])
-          && request.resource.data.count == resource.data.count + 1);
+          && request.resource.data.keys().hasOnly(['count', 'scores', 'updatedAt'])
+          && request.resource.data.count is int
+          && request.resource.data.count >= resource.data.count
+          && request.resource.data.count <= resource.data.count + 1
+          && request.resource.data.count <= 10000
+          && request.resource.data.scores is map
+          && request.resource.data.scores.size() <= 441
+          && get(/databases/$(database)/documents/matches/$(matchId)).data.kickoffAt > request.time
+          && get(/databases/$(database)/documents/matches/$(matchId)).data.homeGoals == null);
       allow delete: if isAdmin();
     }
 

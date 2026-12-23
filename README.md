@@ -15,6 +15,7 @@ El proyecto conserva además el modo local con Express (`server/` + `data/db.jso
 ## Funciones principales
 
 - **Pronósticos privados:** solo el próximo partido del calendario tiene los pronósticos abiertos; las jornadas posteriores quedan como «Próximamente». Mientras un partido está abierto, cada pronóstico solo lo ven su autor y la administración. Al guardar el resultado, el administrador publica una copia en `publicPredictions` para que entre en la clasificación.
+- **Pronósticos públicos agregados:** la vista **Pronósticos** muestra, para el próximo partido abierto, cada marcador con el número de veces que se repite y su porcentaje sobre el total. No expone nombres, correos ni usuarios: solo el recuento anónimo guardado en `matchStats.scores`, que se actualiza al guardar o cambiar un pronóstico. Si la administración entra con contadores antiguos sin desglose, se recalcula el reparto del partido abierto a partir de los pronósticos existentes.
 - **Puntuación:** 3 puntos por resultado exacto, 1 punto por acierto de signo y 0 por fallo.
 - **Clasificación:** media ajustada `(puntos + 3) / (partidos + 4)`, sin mínimo de jornadas. Desempates: media ajustada → más partidos puntuados → más resultados exactos → más aciertos de signo → orden alfabético.
 - **Ranking público:** podio con medallas, foto y correo visibles, más tabla completa.
@@ -22,7 +23,7 @@ El proyecto conserva además el modo local con Express (`server/` + `data/db.jso
 - **Publicidad configurable sin tocar código:** banner y/o pop-up; solo frase, solo logo, logo + frase, imagen PNG/JPG o PDF; activación, enlace y frecuencia `oncePerSession` desde el panel admin.
 - **Datos de prueba gestionables:** importar el calendario real 2026/27, crear una jornada de ejemplo con perfiles y pronósticos de prueba y borrar solo esos datos con un botón.
 - **Aviso legal visible:** pastilla «Proyecto independiente», subtítulo «No oficial · Sin ánimo de lucro», aviso en el pie y bases con la declaración expresa de no afiliación.
-- **Portada clara para principiantes:** la vista de inicio integra en una sola portada el próximo partido (para invitados) o el formulario de pronóstico (para quienes ya entran), sin repetir otra sección de juego debajo; Calendario, Clasificación y Cómo funciona tienen vistas propias enlazadas desde la cabecera. En la barra superior se muestra de forma discreta la versión simple (`v0.1`) y en el pie la fecha y el commit del despliegue; el workflow actualiza ambos datos y añade cache-busting a los recursos en cada publicación.
+- **Portada clara para principiantes:** la vista de inicio integra en una sola portada el próximo partido (para invitados) o el formulario de pronóstico (para quienes ya entran), sin repetir otra sección de juego debajo. El menú se ordena como **Inicio, Pronósticos, Clasificación, Cómo funciona y Calendario**, cada uno con su vista propia; las reglas de puntuación viven en Cómo funciona. En la barra superior se muestra de forma discreta la versión simple (`v0.1`) y en el pie la fecha y el commit del despliegue; el workflow actualiza ambos datos y añade cache-busting a los recursos en cada publicación.
 
 ## Arquitectura
 
@@ -43,7 +44,7 @@ GitHub Pages (public/)
 | `users` | Perfiles, foto, rol y aceptación de bases | Perfil público; escritura propia limitada y administración |
 | `predictions` | Pronósticos privados (`matchId_uid`) | Solo el autor y la administración; escritura del autor solo para el próximo partido abierto, antes del inicio y con bases aceptadas |
 | `publicPredictions` | Copia publicada de los pronósticos puntuados | Lectura pública; escritura solo administración |
-| `matchStats` | Contador público de pronósticos por partido | Lectura pública; actualización transaccional controlada |
+| `matchStats` | Contador y reparto anónimo de marcadores por partido (`count` y `scores`) | Lectura pública; actualización transaccional controlada sin datos personales |
 | `settings/publicity` | Configuración de banner y pop-up | Lectura pública; escritura solo administración |
 | `publicityMedia` y `publicityMedia/{id}/chunks` | Imágenes comprimidas y PDF troceados | Lectura pública; escritura solo administración |
 | `accessLogs` | Visitas e inicios de sesión para estadísticas | Creación desde la web; lectura y borrado solo administración |
@@ -86,8 +87,9 @@ No hace falta compilar el frontend: son HTML, CSS y JavaScript estáticos. El wo
 1. Abre la URL publicada e inicia sesión con Google usando `luisromerovalentin@gmail.com`.
 2. Acepta las bases si es la primera vez.
 3. Entra en **Administrar → Datos y calendario** y pulsa **Importar calendario real** para cargar las 30 jornadas de 2026/27.
-4. Opcionalmente pulsa **Crear datos de prueba** para añadir perfiles y pronósticos de ejemplo de J13–J16. El botón **Borrar datos de prueba** elimina solo los documentos `testData: true` y recalcula `matchStats`.
+4. Opcionalmente pulsa **Crear datos de prueba** para añadir perfiles y pronósticos de ejemplo de J13–J16. El botón **Borrar datos de prueba** elimina solo los documentos `testData: true` y recalcula `count` y `scores` en `matchStats`.
 5. En **Publicidad** puedes configurar banner y/o pop-up; por defecto están desactivados.
+6. Si existían contadores antiguos de `matchStats` sin desglose de marcadores, basta con que la administración cargue la web una vez tras el despliegue para recalcular el reparto anónimo del partido abierto.
 
 ## Publicidad configurable
 

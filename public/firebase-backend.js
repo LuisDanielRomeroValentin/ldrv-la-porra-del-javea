@@ -562,6 +562,68 @@
     };
   }
 
+  function scoreKey(homeGoals, awayGoals) {
+    return `${homeGoals}-${awayGoals}`;
+  }
+
+  function normalizeScoresMap(raw) {
+    const scores = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return scores;
+    for (const [key, value] of Object.entries(raw)) {
+      const match = /^(\d{1,2})-(\d{1,2})$/.exec(key);
+      const count = Number(value);
+      if (!match || !Number.isInteger(count) || count <= 0) continue;
+      const homeGoals = Number(match[1]);
+      const awayGoals = Number(match[2]);
+      if (homeGoals < 0 || homeGoals > 20 || awayGoals < 0 || awayGoals > 20) continue;
+      scores[scoreKey(homeGoals, awayGoals)] = count;
+    }
+    return scores;
+  }
+
+  function aggregatePredictionScores(predictions) {
+    const scores = {};
+    for (const prediction of predictions) {
+      const homeGoals = Number(prediction.homeGoals);
+      const awayGoals = Number(prediction.awayGoals);
+      if (
+        !Number.isInteger(homeGoals) ||
+        !Number.isInteger(awayGoals) ||
+        homeGoals < 0 ||
+        homeGoals > 20 ||
+        awayGoals < 0 ||
+        awayGoals > 20
+      ) {
+        continue;
+      }
+      const key = scoreKey(homeGoals, awayGoals);
+      scores[key] = (scores[key] || 0) + 1;
+    }
+    return scores;
+  }
+
+  function buildPredictionBreakdown(rawScores) {
+    const scores = normalizeScoresMap(rawScores);
+    return Object.entries(scores)
+      .map(([key, count]) => {
+        const [homeGoals, awayGoals] = key.split('-').map(Number);
+        return { homeGoals, awayGoals, count };
+      })
+      .sort(
+        (a, b) =>
+          b.count - a.count ||
+          a.homeGoals - b.homeGoals ||
+          a.awayGoals - b.awayGoals,
+      );
+  }
+
+  function sameScores(a, b) {
+    const keysA = Object.keys(a).sort();
+    const keysB = Object.keys(b).sort();
+    if (keysA.length !== keysB.length) return false;
+    return keysA.every((key, index) => key === keysB[index] && a[key] === b[key]);
+  }
+
   function mapOf(snap) {
     return new Map(docsOf(snap).map((d) => [d.id, d]));
   }
@@ -621,8 +683,14 @@
     const users = docsOf(usersSnap).map(normalizeUserDoc);
     const rawUsersById = new Map(docsOf(usersSnap).map((u) => [u.id, u]));
     const pubPreds = docsOf(pubPredsSnap).map(normalizePredictionDoc);
-    const statsMap = new Map(
-      docsOf(statsSnap).map((s) => [s.id, Number.isInteger(s.count) ? s.count : 0]),
+    const statsById = new Map(
+      docsOf(statsSnap).map((s) => [
+        s.id,
+        {
+          count: Number.isInteger(s.count) ? s.count : 0,
+          scores: normalizeScoresMap(s.scores),
+        },
+      ]),
     );
     const myPreds = docsOf(myPredsSnap).map(normalizePredictionDoc);
     const allPreds = docsOf(allPredsSnap).map(normalizePredictionDoc);
@@ -665,6 +733,30 @@
     const nextOpenMatch =
       sortedMatches.find((match) => !hasResult(match) && Date.parse(match.kickoffAt) > now) ||
       null;
+
+    // Repara contadores antiguos sin desglose la primera vez que entra la administración.
+    if (admin && nextOpenMatch) {
+      const openPredictions = allPreds.filter((p) => p.matchId === nextOpenMatch.id);
+      const expectedCount = openPredictions.length;
+      const expectedScores = aggregatePredictionScores(openPredictions);
+      const current = statsById.get(nextOpenMatch.id);
+      if (
+        expectedCount > 0 &&
+        (!current || current.count !== expectedCount || !sameScores(current.scores, expectedScores))
+      ) {
+        try {
+          await fsMod.setDoc(fsMod.doc(db, 'matchStats', nextOpenMatch.id), {
+            count: expectedCount,
+            scores: expectedScores,
+            updatedAt: nowTs(),
+          });
+          statsById.set(nextOpenMatch.id, { count: expectedCount, scores: expectedScores });
+        } catch {
+          /* si falla la reparación, se muestra el agregado disponible */
+        }
+      }
+    }
+
     const publicMatches = sortedMatches
       .map((match) => {
         const finished = hasResult(match);
@@ -678,8 +770,17 @@
               : 'upcoming';
         const mine = signedIn ? myPredByMatch.get(match.id) || null : null;
         const score = mine && finished ? scorePrediction(mine, match) : null;
+        const stats = statsById.get(match.id) || null;
         const predictionCount =
-          statsMap.get(match.id) ?? pubCountByMatch.get(match.id) ?? 0;
+          stats?.count ?? pubCountByMatch.get(match.id) ?? 0;
+        const predictionBreakdown =
+          status === 'open'
+            ? buildPredictionBreakdown(
+                admin
+                  ? aggregatePredictionScores(allPreds.filter((p) => p.matchId === match.id))
+                  : stats?.scores || {},
+              )
+            : [];
         return {
           id: match.id,
           matchday: Number(match.matchday) || 0,
@@ -692,6 +793,7 @@
           awayGoals: finished ? match.awayGoals : null,
           resultEnteredAt: match.resultEnteredAt || null,
           predictionCount,
+          predictionBreakdown,
           myPrediction: mine
             ? {
                 homeGoals: mine.homeGoals,
@@ -862,8 +964,35 @@
         fail('PRONOSTICOS_CERRADOS', 409, 'El plazo para este partido ya está cerrado.');
       }
       const now = nowTs();
-      if (predSnap.exists()) {
+      const previous = predSnap.exists() ? predSnap.data() || {} : null;
+      const statsData = statsSnap.exists() ? statsSnap.data() || {} : null;
+      const currentCount =
+        statsData && Number.isInteger(statsData.count) ? statsData.count : 0;
+      const scores = normalizeScoresMap(statsData && statsData.scores);
+
+      if (previous) {
         tx.update(predictionRef, { homeGoals, awayGoals, updatedAt: now });
+        const previousHome = Number(previous.homeGoals);
+        const previousAway = Number(previous.awayGoals);
+        if (
+          previousHome !== homeGoals ||
+          previousAway !== awayGoals ||
+          !statsSnap.exists()
+        ) {
+          if (Number.isInteger(previousHome) && Number.isInteger(previousAway)) {
+            const oldKey = scoreKey(previousHome, previousAway);
+            if (scores[oldKey] > 1) scores[oldKey] -= 1;
+            else delete scores[oldKey];
+          }
+          const newKey = scoreKey(homeGoals, awayGoals);
+          scores[newKey] = (scores[newKey] || 0) + 1;
+          const scoreTotal = Object.values(scores).reduce((sum, value) => sum + value, 0);
+          tx.set(statsRef, {
+            count: Math.max(currentCount, scoreTotal),
+            scores,
+            updatedAt: now,
+          });
+        }
       } else {
         tx.set(predictionRef, {
           matchId,
@@ -874,10 +1003,9 @@
           updatedAt: now,
           testData: false,
         });
-        const current = statsSnap.exists() && Number.isInteger(statsSnap.data().count)
-          ? statsSnap.data().count
-          : 0;
-        tx.set(statsRef, { count: current + 1, updatedAt: now });
+        const newKey = scoreKey(homeGoals, awayGoals);
+        scores[newKey] = (scores[newKey] || 0) + 1;
+        tx.set(statsRef, { count: currentCount + 1, scores, updatedAt: now });
       }
     });
 
@@ -1069,7 +1197,13 @@
     }
     const matchMap = new Map(docsOf(matchesSnap).map((m) => [m.id, m]));
     const statsMap = new Map(
-      docsOf(statsSnap).map((s) => [s.id, Number.isInteger(s.count) ? s.count : 0]),
+      docsOf(statsSnap).map((s) => [
+        s.id,
+        {
+          count: Number.isInteger(s.count) ? s.count : 0,
+          scores: normalizeScoresMap(s.scores),
+        },
+      ]),
     );
     const batch = fsMod.writeBatch(db);
     const now = nowTs();
@@ -1090,6 +1224,7 @@
     }
 
     const addedByMatch = new Map();
+    const addedScoresByMatch = new Map();
     for (const prediction of seed.testPredictions || []) {
       const match = matchMap.get(prediction.matchId);
       if (!match) continue;
@@ -1106,6 +1241,10 @@
         testData: true,
       });
       addedByMatch.set(prediction.matchId, (addedByMatch.get(prediction.matchId) || 0) + 1);
+      const addedScores = addedScoresByMatch.get(prediction.matchId) || {};
+      const key = scoreKey(prediction.homeGoals, prediction.awayGoals);
+      addedScores[key] = (addedScores[key] || 0) + 1;
+      addedScoresByMatch.set(prediction.matchId, addedScores);
       if (hasResult(match)) {
         batch.set(fsMod.doc(db, 'publicPredictions', prediction.id), {
           matchId: prediction.matchId,
@@ -1121,8 +1260,14 @@
     }
 
     for (const [matchId, added] of addedByMatch.entries()) {
+      const current = statsMap.get(matchId) || { count: 0, scores: {} };
+      const scores = { ...current.scores };
+      for (const [key, value] of Object.entries(addedScoresByMatch.get(matchId) || {})) {
+        scores[key] = (scores[key] || 0) + value;
+      }
       batch.set(fsMod.doc(db, 'matchStats', matchId), {
-        count: (statsMap.get(matchId) || 0) + added,
+        count: current.count + added,
+        scores,
         updatedAt: now,
       });
     }
@@ -1158,17 +1303,41 @@
       fsMod.getDocs(fsMod.collection(db, 'predictions')),
     ]);
     const counts = new Map();
+    const scoresByMatch = new Map();
     for (const d of allPredsSnap.docs) {
-      const matchId = d.data().matchId;
+      const p = d.data();
+      const matchId = p.matchId;
       counts.set(matchId, (counts.get(matchId) || 0) + 1);
+      const homeGoals = Number(p.homeGoals);
+      const awayGoals = Number(p.awayGoals);
+      if (
+        Number.isInteger(homeGoals) &&
+        Number.isInteger(awayGoals) &&
+        homeGoals >= 0 &&
+        homeGoals <= 20 &&
+        awayGoals >= 0 &&
+        awayGoals <= 20
+      ) {
+        const scores = scoresByMatch.get(matchId) || {};
+        const key = scoreKey(homeGoals, awayGoals);
+        scores[key] = (scores[key] || 0) + 1;
+        scoresByMatch.set(matchId, scores);
+      }
     }
     const batch = fsMod.writeBatch(db);
     const now = nowTs();
     for (const d of matchesSnap.docs) {
       const count = counts.get(d.id) || 0;
       const ref = fsMod.doc(db, 'matchStats', d.id);
-      if (count > 0) batch.set(ref, { count, updatedAt: now });
-      else batch.delete(ref);
+      if (count > 0) {
+        batch.set(ref, {
+          count,
+          scores: scoresByMatch.get(d.id) || {},
+          updatedAt: now,
+        });
+      } else {
+        batch.delete(ref);
+      }
     }
     await batch.commit();
     return buildState();

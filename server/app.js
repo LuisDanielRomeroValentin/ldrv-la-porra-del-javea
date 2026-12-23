@@ -56,6 +56,33 @@ function resolveMatchStatuses(matches, now = Date.now()) {
   };
 }
 
+function buildPredictionBreakdown(predictions, matchId) {
+  const groups = new Map();
+  for (const prediction of predictions) {
+    if (prediction.matchId !== matchId) continue;
+    const homeGoals = Number(prediction.homeGoals);
+    const awayGoals = Number(prediction.awayGoals);
+    if (
+      !Number.isInteger(homeGoals) ||
+      !Number.isInteger(awayGoals) ||
+      homeGoals < 0 ||
+      awayGoals < 0
+    ) {
+      continue;
+    }
+    const key = `${homeGoals}-${awayGoals}`;
+    const row = groups.get(key) || { homeGoals, awayGoals, count: 0 };
+    row.count += 1;
+    groups.set(key, row);
+  }
+  return [...groups.values()].sort(
+    (a, b) =>
+      b.count - a.count ||
+      a.homeGoals - b.homeGoals ||
+      a.awayGoals - b.awayGoals,
+  );
+}
+
 function parseMatchPayload(body = {}) {
   const matchday = toInteger(body.matchday);
   if (!Number.isInteger(matchday) || matchday < 1 || matchday > 999) {
@@ -271,6 +298,8 @@ export function createApp({ config, store, rootDir, now = () => Date.now() }) {
           awayGoals: status === 'finished' ? match.awayGoals : null,
           resultEnteredAt: status === 'finished' ? match.resultEnteredAt || null : null,
           predictionCount,
+          predictionBreakdown:
+            status === 'open' ? buildPredictionBreakdown(predictions, match.id) : [],
           myPrediction,
         };
       });

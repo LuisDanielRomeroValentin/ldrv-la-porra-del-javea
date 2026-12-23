@@ -19,6 +19,7 @@
     'brand.sub': 'No oficial · Sin ánimo de lucro',
 
     'nav.home': 'Inicio',
+    'nav.predictions': 'Pronósticos',
     'nav.calendar': 'Calendario',
     'nav.standings': 'Clasificación',
     'nav.how': 'Cómo funciona',
@@ -286,6 +287,36 @@
     'predictor.hint': 'Puedes cambiarlo hasta el inicio del partido.',
     'predictor.savedToast':
       'Pronóstico guardado. Puedes cambiarlo hasta el inicio del partido.',
+
+    'predictions.eyebrow': 'La jornada abierta',
+    'predictions.title': 'Lo que pronostica la afición.',
+    'predictions.lead':
+      'Sin nombres ni correos: solo los marcadores que se repiten en la próxima jornada. La lista avanza a medida que la gente guarda su pronóstico.',
+    'predictions.boardEyebrow': 'Recuento anónimo',
+    'predictions.boardTitle': 'Marcadores más repetidos.',
+    'predictions.privacy': 'Solo marcadores agrupados. Sin nombres ni correos.',
+    'predictions.liveNote':
+      'Se actualiza a medida que se guardan o cambian los pronósticos.',
+    'predictions.savedOneHtml': '<strong>1</strong> pronóstico guardado',
+    'predictions.savedManyHtml': '<strong>{count}</strong> pronósticos guardados',
+    'predictions.votesOne': '1 vez',
+    'predictions.votesMany': '{count} veces',
+    'predictions.share': '{pct}% del total',
+    'predictions.yourPick': 'Tu pronóstico',
+    'predictions.listAria': 'Marcadores más repetidos de la próxima jornada',
+    'predictions.emptyTitle': 'Todavía no hay marcadores para esta jornada.',
+    'predictions.emptyText':
+      'En cuanto la gente empiece a guardar su resultado, verás aquí cuántas veces se repite cada marcador.',
+    'predictions.pendingTitle': 'Los marcadores se están actualizando.',
+    'predictions.pendingText':
+      'Vuelve a entrar en un momento para ver el reparto de esta jornada.',
+    'predictions.noMatchTitle': 'No hay ninguna jornada abierta ahora mismo.',
+    'predictions.noMatchText':
+      'Cuando se publique el próximo partido, aquí aparecerán los marcadores que más se repiten.',
+    'predictions.ctaPlay': 'Guardar mi pronóstico',
+    'predictions.ctaEdit': 'Cambiar mi pronóstico',
+    'predictions.ctaGuest': 'Entrar y pronosticar',
+    'predictions.viewCalendar': 'Ver calendario',
 
     'rules.eyebrow': 'Puntuación',
     'rules.title': '¿Cómo se suman los puntos?',
@@ -608,6 +639,7 @@
     'brand.sub': 'Unofficial · Non-profit',
 
     'nav.home': 'Home',
+    'nav.predictions': 'Predictions',
     'nav.calendar': 'Calendar',
     'nav.standings': 'Standings',
     'nav.how': 'How it works',
@@ -873,6 +905,36 @@
     'predictor.hint': 'You can change it until kick-off.',
     'predictor.savedToast':
       'Prediction saved. You can change it until kick-off.',
+
+    'predictions.eyebrow': 'The open matchday',
+    'predictions.title': 'What the fans are predicting.',
+    'predictions.lead':
+      'No names or emails: just the scores that are repeating for the next matchday. The list grows as people save their predictions.',
+    'predictions.boardEyebrow': 'Anonymous tally',
+    'predictions.boardTitle': 'Most repeated scorelines.',
+    'predictions.privacy': 'Only grouped scorelines. No names or emails.',
+    'predictions.liveNote':
+      'It updates as predictions are saved or changed.',
+    'predictions.savedOneHtml': '<strong>1</strong> saved prediction',
+    'predictions.savedManyHtml': '<strong>{count}</strong> saved predictions',
+    'predictions.votesOne': '1 time',
+    'predictions.votesMany': '{count} times',
+    'predictions.share': '{pct}% of total',
+    'predictions.yourPick': 'Your prediction',
+    'predictions.listAria': 'Most repeated scorelines for the next matchday',
+    'predictions.emptyTitle': 'No scorelines for this matchday yet.',
+    'predictions.emptyText':
+      'Once people start saving their scores, you will see here how many times each scoreline is repeated.',
+    'predictions.pendingTitle': 'The scorelines are being updated.',
+    'predictions.pendingText':
+      'Check back in a moment to see the breakdown for this matchday.',
+    'predictions.noMatchTitle': 'There is no open matchday right now.',
+    'predictions.noMatchText':
+      'Once the next match is published, the most repeated scorelines will appear here.',
+    'predictions.ctaPlay': 'Save my prediction',
+    'predictions.ctaEdit': 'Change my prediction',
+    'predictions.ctaGuest': 'Sign in and predict',
+    'predictions.viewCalendar': 'View calendar',
 
     'rules.eyebrow': 'Scoring',
     'rules.title': 'How do you earn points?',

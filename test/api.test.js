@@ -245,10 +245,19 @@ describe('API local de La Porra del Jávea', () => {
     assert.equal(byId.m_javea_16.awayTeam, 'CF Benidorm');
     assert.equal(byId.m_javea_16.kickoffAt, '2027-01-10T16:00:00.000Z');
     assert.equal(byId.m_javea_16.predictionCount, 4);
+    assert.deepEqual(byId.m_javea_16.predictionBreakdown, [
+      { homeGoals: 2, awayGoals: 1, count: 2 },
+      { homeGoals: 2, awayGoals: 0, count: 1 },
+      { homeGoals: 3, awayGoals: 1, count: 1 },
+    ]);
+    for (const row of byId.m_javea_16.predictionBreakdown) {
+      assert.deepEqual(Object.keys(row).sort(), ['awayGoals', 'count', 'homeGoals']);
+    }
     assert.equal(byId.m_javea_16.homeGoals, null);
     assert.equal(byId.m_javea_16.awayGoals, null);
     assert.equal(byId.m_javea_16.myPrediction, null);
     assert.equal(byId.m_javea_17.predictionCount, 0);
+    assert.deepEqual(byId.m_javea_17.predictionBreakdown, []);
     assert.equal(byId.m_javea_17.awayTeam, 'CD Jávea');
     assert.equal(byId.m_javea_17.kickoffAt, '2027-01-17T10:30:00.000Z');
 
@@ -437,6 +446,12 @@ describe('API local de La Porra del Jávea', () => {
       updatedAt: publicMatch(first.data, 'm_javea_16').myPrediction.updatedAt,
     });
     assert.equal(publicMatch(first.data, 'm_javea_16').predictionCount, 4);
+    assert.deepEqual(publicMatch(first.data, 'm_javea_16').predictionBreakdown, [
+      { homeGoals: 2, awayGoals: 0, count: 1 },
+      { homeGoals: 2, awayGoals: 1, count: 1 },
+      { homeGoals: 3, awayGoals: 1, count: 1 },
+      { homeGoals: 4, awayGoals: 0, count: 1 },
+    ]);
     assert.equal(first.data.meta.totalPredictions, 19);
     assert.equal('points' in publicMatch(first.data, 'm_javea_16').myPrediction, false);
 
@@ -446,14 +461,24 @@ describe('API local de La Porra del Jávea', () => {
     assert.equal(updated.myPrediction.homeGoals, 1);
     assert.equal(updated.myPrediction.awayGoals, 0);
     assert.equal(updated.predictionCount, 4);
+    assert.deepEqual(updated.predictionBreakdown, [
+      { homeGoals: 1, awayGoals: 0, count: 1 },
+      { homeGoals: 2, awayGoals: 0, count: 1 },
+      { homeGoals: 2, awayGoals: 1, count: 1 },
+      { homeGoals: 3, awayGoals: 1, count: 1 },
+    ]);
     assert.equal(second.data.meta.totalPredictions, 19);
     assert.equal(
       store.data.predictions.filter((p) => p.matchId === 'm_javea_16' && p.userId === 'u_lucia').length,
       1,
     );
-    // El resto de participantes no ve el pronóstico ajeno.
+    // El resto de participantes no ve el pronóstico ajeno, solo el recuento anónimo.
     const anonymous = await request('/api/bootstrap');
     assert.equal(publicMatch(anonymous.data, 'm_javea_16').myPrediction, null);
+    assert.deepEqual(
+      publicMatch(anonymous.data, 'm_javea_16').predictionBreakdown,
+      updated.predictionBreakdown,
+    );
 
     for (const invalid of [
       { homeGoals: -1, awayGoals: 0 },
