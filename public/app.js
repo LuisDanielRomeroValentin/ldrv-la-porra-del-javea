@@ -1098,20 +1098,6 @@
         <p class="join-lead">
           ${t('join.lead')}
         </p>
-        <div class="join-steps">
-          <div class="join-step">
-            <span class="step-num">1</span>
-            <div><strong>${t('join.step1Title')}</strong><span>${t('join.step1Text')}</span></div>
-          </div>
-          <div class="join-step">
-            <span class="step-num">2</span>
-            <div><strong>${t('join.step2Title')}</strong><span>${t('join.step2Text')}</span></div>
-          </div>
-          <div class="join-step">
-            <span class="step-num">3</span>
-            <div><strong>${t('join.step3Title')}</strong><span>${t('join.step3Text')}</span></div>
-          </div>
-        </div>
         <button class="btn btn-primary btn-lg" type="button" data-open-login>${t('join.cta')} ${ICON.arrowRight}</button>
         <p class="fine-print">${t('join.finePrint')}</p>
       </div>
@@ -1628,12 +1614,20 @@
             ${renderRankingRows(ranking)}
           </div>
 
-          <div class="ranking-note">
-            ${ICON.calculator}
-            <p>
-              ${noteHtml}
-            </p>
-          </div>
+          <details class="info-details ranking-note-details">
+            <summary>
+              <span>${ICON.calculator} ${t('ranking.noteSummary')}</span>
+              <span class="info-details-icon" aria-hidden="true">${ICON.plus}</span>
+            </summary>
+            <div class="info-details-body">
+              <div class="ranking-note">
+                ${ICON.calculator}
+                <p>
+                  ${noteHtml}
+                </p>
+              </div>
+            </div>
+          </details>
         </div>
       </section>
     `;
@@ -1742,7 +1736,15 @@
               )
               .join('')}
           </div>
-          ${renderFormulaCard()}
+          <details class="info-details formula-details">
+            <summary>
+              <span>${ICON.calculator} ${t('formula.detailsSummary')}</span>
+              <span class="info-details-icon" aria-hidden="true">${ICON.plus}</span>
+            </summary>
+            <div class="info-details-body">
+              ${renderFormulaCard()}
+            </div>
+          </details>
         </div>
       </section>
     `;
@@ -1783,7 +1785,6 @@
       renderCalendarSection(),
       renderRankingSection(),
       renderHowSection(),
-      renderCtaSection(),
     ].join('');
     // Rellena de inmediato las cuentas atrás para que no quede un «…» inicial.
     updateCountdowns();

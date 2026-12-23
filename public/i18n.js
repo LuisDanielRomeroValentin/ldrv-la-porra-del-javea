@@ -363,9 +363,11 @@
     'ranking.colAverage': 'Media ajustada',
     'ranking.noteHtml':
       '<strong>Media ajustada = (puntos + {bias}) ÷ (partidos + {priorMatches}).</strong> Los partidos de referencia y la base de {baseline} evitan que un solo acierto dispare la tabla. Ejemplo: 1 resultado exacto en un solo partido ({exOne}) no supera a 3 partidos con {regularPoints} puntos ({exThree}); en cambio, 2 resultados exactos seguidos ({exTwo}) sí te ponen líder.',
+    'ranking.noteSummary': 'Cómo se calcula la media ajustada',
 
     'formula.eyebrow': 'La fórmula de la regularidad',
     'formula.title': 'La constancia también cuenta.',
+    'formula.detailsSummary': 'Ver la fórmula y un ejemplo',
     'formula.lead':
       'No queremos que alguien gane la porra entera con un único acierto afortunado, ni que quien empiece más tarde esté fuera de la pelea. Por eso la clasificación usa una media ajustada por participación.',
     'formula.bullet1Html':
@@ -946,9 +948,11 @@
     'ranking.colAverage': 'Adjusted average',
     'ranking.noteHtml':
       '<strong>Adjusted average = (points + {bias}) ÷ (played + {priorMatches}).</strong> The reference matches and the {baseline} baseline stop a single lucky hit from topping the table. Example: 1 exact score in a single match ({exOne}) does not beat 3 matches with {regularPoints} points ({exThree}); however, 2 exact scores in a row ({exTwo}) do put you top.',
+    'ranking.noteSummary': 'How the adjusted average is calculated',
 
     'formula.eyebrow': 'The consistency formula',
     'formula.title': 'Consistency counts too.',
+    'formula.detailsSummary': 'See the formula and an example',
     'formula.lead':
       'We don’t want anyone to win the whole game with one lucky hit, nor for late starters to be out of the race. That’s why the standings use an average adjusted for participation.',
     'formula.bullet1Html':
