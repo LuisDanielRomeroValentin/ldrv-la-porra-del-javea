@@ -31,6 +31,7 @@
   const ADMIN_EMAIL = (cfg.adminEmail || 'luisromerovalentin@gmail.com').trim().toLowerCase();
   const CONTACT_EMAIL = 'luisromerovalentin@gmail.com';
   const TERMS_VERSION = '1.0';
+  const REDIRECT_TERMS_KEY = 'porra-google-redirect-terms';
   const DAY_MS = 24 * 60 * 60 * 1000;
 
   const SCORING = {
@@ -1539,6 +1540,21 @@
     fail('google', 400, (error && error.message) || 'No se pudo completar el acceso con Google.');
   }
 
+  async function startGoogleRedirect(body) {
+    try {
+      window.sessionStorage.setItem(
+        REDIRECT_TERMS_KEY,
+        body && body.acceptTerms === true ? '1' : '0',
+      );
+    } catch {
+      /* almacenamiento de sesión no disponible */
+    }
+    const provider = new authMod.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    await authMod.signInWithRedirect(auth, provider);
+    return { redirecting: true };
+  }
+
   async function loginWithGoogle(body) {
     const provider = new authMod.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
@@ -1546,6 +1562,14 @@
     try {
       credential = await authMod.signInWithPopup(auth, provider);
     } catch (error) {
+      const code = error && error.code ? String(error.code) : '';
+      if (
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment' ||
+        code === 'auth/web-storage-unsupported'
+      ) {
+        return startGoogleRedirect(body);
+      }
       mapAuthError(error);
     }
     const user = credential.user;
@@ -1556,6 +1580,30 @@
     await ensureUserDoc(user, { acceptTerms: body && body.acceptTerms === true });
     await logLoginEvent();
     return buildState();
+  }
+
+  async function consumeRedirectLogin() {
+    let pendingTerms = false;
+    try {
+      pendingTerms = window.sessionStorage.getItem(REDIRECT_TERMS_KEY) === '1';
+      window.sessionStorage.removeItem(REDIRECT_TERMS_KEY);
+    } catch {
+      /* almacenamiento de sesión no disponible */
+    }
+    if (typeof authMod.getRedirectResult !== 'function') return;
+    try {
+      const result = await authMod.getRedirectResult(auth);
+      if (!result || !result.user) return;
+      const user = result.user;
+      if (!user.email || user.emailVerified === false) {
+        await authMod.signOut(auth).catch(() => {});
+        return;
+      }
+      await ensureUserDoc(user, { acceptTerms: pendingTerms });
+      await logLoginEvent();
+    } catch (error) {
+      console.warn('[porra] No se ha podido completar el acceso con Google', error);
+    }
   }
 
   async function acceptTerms() {
@@ -1672,6 +1720,7 @@
       } catch {
         // opcional
       }
+      if (!useEmulators) await consumeRedirectLogin();
       await waitForAuth();
     }
     return backend;

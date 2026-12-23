@@ -60,15 +60,28 @@
           </span>
         </a>
 
-        <nav class="site-nav" aria-label="Navegación principal" data-i18n-aria-label="a11y.mainNav">
+        <nav class="site-nav" id="site-nav" aria-label="Navegación principal" data-i18n-aria-label="a11y.mainNav">
           <a class="nav-link" href="#inicio" data-i18n="nav.home">Inicio</a>
           <a class="nav-link" href="#calendario" data-i18n="nav.calendar">Calendario</a>
           <a class="nav-link" href="#clasificacion" data-i18n="nav.standings">Clasificación</a>
           <a class="nav-link" href="#como-funciona" data-i18n="nav.how">Cómo funciona</a>
           <a class="nav-link nav-link--admin" id="nav-admin" href="#admin" hidden data-i18n="nav.admin">Administrar</a>
+          <button class="nav-link nav-link--login" id="nav-login" type="button" data-open-login data-i18n="hero.ctaMake">Entrar con Google y jugar</button>
         </nav>
 
         <div class="header-user" id="header-user"></div>
+
+        <button
+          class="nav-toggle"
+          id="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="site-nav"
+          aria-label="Abrir menú"
+          data-i18n-aria-label="nav.openMenu"
+        >
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </header>
 
@@ -147,6 +160,7 @@
         </div>
 
         <div id="login-alert" class="form-alert" role="alert" hidden></div>
+        <div id="login-inapp-help" class="callout callout--warning login-inapp-help" hidden data-i18n="auth.inAppHelp"></div>
 
         <div class="terms-check">
           <label class="check-row" for="accept-terms-login">

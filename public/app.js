@@ -146,6 +146,9 @@
     langButtons: $$('.lang-btn'),
     headerUser: $('#header-user'),
     navAdmin: $('#nav-admin'),
+    navLogin: $('#nav-login'),
+    navToggle: $('#nav-toggle'),
+    siteNav: $('#site-nav'),
     viewHome: $('#view-home'),
     viewAdmin: $('#view-admin'),
     publicityBanner: $('#publicity-banner'),
@@ -161,6 +164,7 @@
 
     loginDialog: $('#login-dialog'),
     loginAlert: $('#login-alert'),
+    loginInAppHelp: $('#login-inapp-help'),
     acceptTermsLogin: $('#accept-terms-login'),
     googleLoginBtn: $('#google-login-btn'),
     googleHelp: $('#google-help'),
@@ -873,10 +877,37 @@
     }
   }
 
+  function isMobileMenuOpen() {
+    return Boolean(els.siteNav?.classList.contains('is-open'));
+  }
+
+  function updateMenuToggleLabel() {
+    if (!els.navToggle) return;
+    const open = isMobileMenuOpen();
+    els.navToggle.setAttribute('aria-expanded', String(open));
+    els.navToggle.setAttribute('aria-label', t(open ? 'nav.closeMenu' : 'nav.openMenu'));
+  }
+
+  function closeMobileMenu() {
+    if (!els.siteNav) return;
+    els.siteNav.classList.remove('is-open');
+    els.navToggle?.classList.remove('is-open');
+    updateMenuToggleLabel();
+  }
+
+  function toggleMobileMenu() {
+    if (!els.siteNav || !els.navToggle) return;
+    const open = !isMobileMenuOpen();
+    els.siteNav.classList.toggle('is-open', open);
+    els.navToggle.classList.toggle('is-open', open);
+    updateMenuToggleLabel();
+  }
+
   function renderHeader() {
     const viewer = ui.state.viewer;
     const isAdmin = viewer?.role === 'admin';
     els.navAdmin.hidden = !isAdmin;
+    if (els.navLogin) els.navLogin.hidden = Boolean(viewer);
     if (els.footerLoginBtn) els.footerLoginBtn.hidden = Boolean(viewer);
 
     if (!viewer) {
@@ -933,8 +964,11 @@
           <div class="hero-copy">
             <span class="eyebrow">${esc(t('hero.eyebrow', { season: ui.state.app.season }))}</span>
             <h1>${t('hero.titleHtml')}</h1>
-            <p class="hero-lead">
+            <p class="hero-lead hero-lead--desktop">
               ${t('hero.lead')}
+            </p>
+            <p class="hero-lead hero-lead--mobile">
+              ${t('hero.leadMobile')}
             </p>
             <div class="hero-ctas">
               ${primaryCta}
@@ -1403,9 +1437,19 @@
               ${ICON.arrowRight}
             </a>
           </div>
+          <button
+            class="btn btn-soft calendar-toggle"
+            type="button"
+            data-toggle-calendar
+            aria-expanded="false"
+            aria-controls="calendar-rounds"
+          >
+            <span data-calendar-toggle-label>${t('calendar.showAll')}</span>
+            <span class="calendar-toggle-icon" aria-hidden="true">${ICON.plus}</span>
+          </button>
           ${
             ordered.length
-              ? `<div class="calendar-rounds">
+              ? `<div class="calendar-rounds" id="calendar-rounds">
                   ${renderCalendarRound(t('calendar.firstRound'), firstRound, next)}
                   ${renderCalendarRound(t('calendar.secondRound'), secondRound, next, { highlightNext: true })}
                 </div>`
@@ -3283,10 +3327,18 @@
     `;
   }
 
+  const IN_APP_BROWSER_RE =
+    /FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Twitter|TikTok|LinkedInApp|Snapchat|Pinterest|;\s*wv\)/i;
+
+  function isInAppBrowser() {
+    return IN_APP_BROWSER_RE.test(navigator.userAgent || '');
+  }
+
   function openLoginDialog(message = '') {
     const app = ui.state.app;
     els.acceptTermsLogin.checked = false;
     showLoginAlert(message);
+    if (els.loginInAppHelp) els.loginInAppHelp.hidden = !isInAppBrowser();
     els.googleHelp.hidden = app.googleEnabled;
     els.googleLoginBtn.setAttribute('aria-disabled', String(!app.googleEnabled));
     els.demoLoginSection.hidden = !app.demoMode;
@@ -3314,6 +3366,7 @@
       ui.authBusy = false;
       setState(next, { resetPredictor: true });
       closeDialog('login-dialog');
+      closeMobileMenu();
       const firstName = next.viewer?.name?.split(' ')[0] || '';
       showToast(t('auth.welcome', { name: firstName }), 'success');
     } catch (error) {
@@ -3744,6 +3797,7 @@
     ui.lang = next;
     applyDocumentLanguage();
     applyStaticTranslations();
+    updateMenuToggleLabel();
     updateLangSwitch();
     if (!ui.state) return;
 
@@ -3778,6 +3832,30 @@
   function bindEvents() {
     // Botones globales: abrir términos, abrir login y cerrar diálogos
     document.addEventListener('click', (event) => {
+      const navToggle = event.target.closest('#nav-toggle');
+      if (navToggle) {
+        toggleMobileMenu();
+        return;
+      }
+      if (isMobileMenuOpen()) {
+        if (event.target.closest('#site-nav a')) {
+          closeMobileMenu();
+        } else if (!event.target.closest('.site-header')) {
+          closeMobileMenu();
+        }
+      }
+      const calendarToggle = event.target.closest('[data-toggle-calendar]');
+      if (calendarToggle) {
+        const rounds = document.getElementById('calendar-rounds');
+        if (rounds) {
+          const open = !rounds.classList.contains('is-open');
+          rounds.classList.toggle('is-open', open);
+          calendarToggle.setAttribute('aria-expanded', String(open));
+          const label = calendarToggle.querySelector('[data-calendar-toggle-label]');
+          if (label) label.textContent = t(open ? 'calendar.hideAll' : 'calendar.showAll');
+        }
+        return;
+      }
       const langBtn = event.target.closest('.lang-btn[data-lang]');
       if (langBtn) {
         setLanguage(langBtn.dataset.lang);
@@ -3812,8 +3890,17 @@
       const loginBtn = event.target.closest('[data-open-login]');
       if (loginBtn) {
         event.preventDefault();
+        if (loginBtn.closest('#site-nav')) closeMobileMenu();
         openLoginDialog();
       }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isMobileMenuOpen()) closeMobileMenu();
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 860 && isMobileMenuOpen()) closeMobileMenu();
     });
 
     // Cerrar diálogos haciendo clic fuera (salvo la aceptación obligatoria de bases
@@ -3892,10 +3979,16 @@
             method: 'POST',
             body: { acceptTerms: true },
           });
+          if (next && next.redirecting) {
+            ui.authBusy = false;
+            els.googleLoginBtn.setAttribute('aria-disabled', 'false');
+            return;
+          }
           ui.authBusy = false;
           els.googleLoginBtn.setAttribute('aria-disabled', 'false');
           setState(next, { resetPredictor: true });
           closeDialog('login-dialog');
+          closeMobileMenu();
           const firstName = next.viewer?.name?.split(' ')[0] || '';
           showToast(t('auth.welcome', { name: firstName }), 'success');
         } catch (error) {

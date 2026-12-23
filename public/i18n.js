@@ -23,6 +23,8 @@
     'nav.standings': 'Clasificación',
     'nav.how': 'Cómo funciona',
     'nav.admin': 'Administrar',
+    'nav.openMenu': 'Abrir menú',
+    'nav.closeMenu': 'Cerrar menú',
 
     'footer.explore': 'Explorar',
     'footer.info': 'Información',
@@ -60,6 +62,9 @@
     'auth.title': 'Entra a La Porra',
     'auth.lead':
       'Un clic con tu cuenta de Google y ya estás dentro. Solo usamos tu nombre, foto y correo para identificarte en la clasificación.',
+    'auth.inAppHelp':
+      'Si has abierto este enlace desde WhatsApp, Instagram u otra app, pulsa los tres puntos y elige «Abrir en el navegador» para poder entrar con Google.',
+    'auth.redirecting': 'Abriendo la pantalla de Google…',
     'auth.termsLabelHtml':
       'He leído y acepto las <strong>bases y la política de privacidad</strong>.',
     'auth.readTerms': 'Leer las bases completas',
@@ -194,7 +199,9 @@
       'Acierta el resultado.<br /><span class="hl">Presume de porra.</span>',
     'hero.lead':
       'Cada semana, un partido y un pronóstico. Sin apuestas ni dinero: solo tus goles, tus puntos y el orgullo de liderar la clasificación de la afición.',
-    'hero.ctaMake': 'Hacer mi pronóstico',
+    'hero.leadMobile':
+      'Pronostica el resultado de cada jornada, suma puntos y sube en la clasificación. Gratis y sin apuestas.',
+    'hero.ctaMake': 'Entrar con Google y jugar',
     'hero.ctaGoPrediction': 'Ir a mi pronóstico',
     'hero.trustFree': 'Gratis para siempre',
     'hero.trustNoBetting': 'Sin apuestas ni dinero real',
@@ -214,7 +221,7 @@
     'ticket.oneFanHtml': '<strong>1 aficionado</strong> ya ha guardado su pronóstico.',
     'ticket.manyFansHtml':
       '<strong>{count} aficionados</strong> ya han guardado su pronóstico.',
-    'ticket.loginPlay': 'Entrar y jugar',
+    'ticket.loginPlay': 'Entrar con Google y jugar',
 
     'countdown.aria': 'Tiempo restante para el inicio del partido',
     'countdown.days': 'Días',
@@ -244,7 +251,7 @@
       'Es gratis y sin apuestas: solo por el orgullo de acertar.',
     'join.step3Title': 'Guarda tu pronóstico',
     'join.step3Text': 'Podrás cambiarlo hasta el inicio del partido.',
-    'join.cta': 'Entrar y jugar',
+    'join.cta': 'Entrar con Google y jugar',
     'join.finePrint':
       'Al entrar por primera vez aceptas las bases de la porra y la política de privacidad.',
 
@@ -302,6 +309,8 @@
     'calendar.sourceTitle': 'Calendario FFCV',
     'calendar.firstRound': 'Primera vuelta',
     'calendar.secondRound': 'Segunda vuelta',
+    'calendar.showAll': 'Ver calendario completo',
+    'calendar.hideAll': 'Ocultar calendario',
     'calendar.empty': 'Todavía no hay jornadas publicadas.',
     'calendar.foot':
       'Calendario y resultados procedentes de datos públicos de la FFCV, en hora peninsular (pueden sufrir cambios). Los pronósticos, participantes y la clasificación son de ejemplo.',
@@ -590,6 +599,8 @@
     'nav.standings': 'Standings',
     'nav.how': 'How it works',
     'nav.admin': 'Admin',
+    'nav.openMenu': 'Open menu',
+    'nav.closeMenu': 'Close menu',
 
     'footer.explore': 'Explore',
     'footer.info': 'Information',
@@ -627,6 +638,9 @@
     'auth.title': 'Sign in to La Porra',
     'auth.lead':
       'One click with your Google account and you’re in. We only use your name, picture and email to identify you in the standings.',
+    'auth.inAppHelp':
+      'If you opened this link from WhatsApp, Instagram or another app, tap the three dots and choose “Open in browser” to be able to sign in with Google.',
+    'auth.redirecting': 'Opening Google sign-in…',
     'auth.termsLabelHtml':
       'I have read and accept the <strong>terms and privacy policy</strong>.',
     'auth.readTerms': 'Read the full terms',
@@ -760,7 +774,9 @@
       'Call the score.<br /><span class="hl">Show off your calls.</span>',
     'hero.lead':
       'Every week, one match and one prediction. No betting, no money: just your goals, your points and the pride of topping the fans’ standings.',
-    'hero.ctaMake': 'Make my prediction',
+    'hero.leadMobile':
+      'Predict each matchday’s score, earn points and climb the standings. Free and no betting.',
+    'hero.ctaMake': 'Sign in with Google and play',
     'hero.ctaGoPrediction': 'Go to my prediction',
     'hero.trustFree': 'Free forever',
     'hero.trustNoBetting': 'No betting or real money',
@@ -780,7 +796,7 @@
     'ticket.oneFanHtml': '<strong>1 fan</strong> has already saved a prediction.',
     'ticket.manyFansHtml':
       '<strong>{count} fans</strong> have already saved a prediction.',
-    'ticket.loginPlay': 'Sign in and play',
+    'ticket.loginPlay': 'Sign in with Google and play',
 
     'countdown.aria': 'Time left until kick-off',
     'countdown.days': 'Days',
@@ -809,7 +825,7 @@
     'join.step2Text': 'It’s free and there’s no betting: just for the pride of getting it right.',
     'join.step3Title': 'Save your prediction',
     'join.step3Text': 'You can change it until kick-off.',
-    'join.cta': 'Sign in and play',
+    'join.cta': 'Sign in with Google and play',
     'join.finePrint':
       'By signing in for the first time you accept the game terms and privacy policy.',
 
@@ -867,6 +883,8 @@
     'calendar.sourceTitle': 'FFCV calendar',
     'calendar.firstRound': 'First half',
     'calendar.secondRound': 'Second half',
+    'calendar.showAll': 'Show full calendar',
+    'calendar.hideAll': 'Hide calendar',
     'calendar.empty': 'No matchdays have been published yet.',
     'calendar.foot':
       'Calendar and results from public FFCV data, in Spanish mainland time (subject to change). Predictions, participants and standings are sample data.',
