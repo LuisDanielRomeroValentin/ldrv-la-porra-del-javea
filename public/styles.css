@@ -765,6 +765,11 @@ p {
   color: #8a5207;
 }
 
+.status-pill--upcoming {
+  background: #e8eff8;
+  color: #35577d;
+}
+
 .status-pill--finished {
   background: #edf1f5;
   color: #4a5c6e;
@@ -1870,6 +1875,16 @@ p {
 .calendar-state--open {
   background: var(--teal-soft);
   color: var(--teal-dark);
+}
+
+.calendar-state--locked {
+  background: #fef3e1;
+  color: #8a5207;
+}
+
+.calendar-state--upcoming {
+  background: #e8eff8;
+  color: #35577d;
 }
 
 .calendar-state--next {

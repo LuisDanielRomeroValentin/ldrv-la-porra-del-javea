@@ -14,7 +14,7 @@ El proyecto conserva además el modo local con Express (`server/` + `data/db.jso
 
 ## Funciones principales
 
-- **Pronósticos privados:** mientras un partido está abierto, cada pronóstico solo lo ven su autor y la administración. Al guardar el resultado, el administrador publica una copia en `publicPredictions` para que entre en la clasificación.
+- **Pronósticos privados:** solo el próximo partido del calendario tiene los pronósticos abiertos; las jornadas posteriores quedan como «Próximamente». Mientras un partido está abierto, cada pronóstico solo lo ven su autor y la administración. Al guardar el resultado, el administrador publica una copia en `publicPredictions` para que entre en la clasificación.
 - **Puntuación:** 3 puntos por resultado exacto, 1 punto por acierto de signo y 0 por fallo.
 - **Clasificación:** media ajustada `(puntos + 3) / (partidos + 4)`, sin mínimo de jornadas. Desempates: media ajustada → más partidos puntuados → más resultados exactos → más aciertos de signo → orden alfabético.
 - **Ranking público:** podio con medallas, foto y correo visibles, más tabla completa.
@@ -41,7 +41,7 @@ GitHub Pages (public/)
 | --- | --- | --- |
 | `matches` | Calendario, horarios y resultados | Lectura pública; escritura solo administración |
 | `users` | Perfiles, foto, rol y aceptación de bases | Perfil público; escritura propia limitada y administración |
-| `predictions` | Pronósticos privados (`matchId_uid`) | Solo el autor y la administración; escritura del autor antes del inicio y con bases aceptadas |
+| `predictions` | Pronósticos privados (`matchId_uid`) | Solo el autor y la administración; escritura del autor solo para el próximo partido abierto, antes del inicio y con bases aceptadas |
 | `publicPredictions` | Copia publicada de los pronósticos puntuados | Lectura pública; escritura solo administración |
 | `matchStats` | Contador público de pronósticos por partido | Lectura pública; actualización transaccional controlada |
 | `settings/publicity` | Configuración de banner y pop-up | Lectura pública; escritura solo administración |
@@ -105,7 +105,7 @@ El backend valida la configuración: si un formato está activo exige el conteni
 
 ## Datos de prueba y calendario real
 
-- **Calendario real 2026/27:** Lliga Comunitat FFCV · Grup Sud, 30 jornadas. J1–J15 tienen el resultado real y J16–J30 están abiertas. La J16 es **CD Jávea – CF Benidorm** (domingo 10/01/2027, 17:00, hora peninsular); la J17 es **Santa Pola CF – CD Jávea** (17/01/2027, 11:30).
+- **Calendario real 2026/27:** Lliga Comunitat FFCV · Grup Sud, 30 jornadas. J1–J15 tienen el resultado real, la J16 es la única jornada con pronósticos abiertos y de la J17 a la J30 aparecen como «Próximamente». La J16 es **CD Jávea – CF Benidorm** (domingo 10/01/2027, 17:00, hora peninsular); la J17 es **Santa Pola CF – CD Jávea** (17/01/2027, 11:30).
 - Los nombres de los rivales se muestran sin los sufijos federativos («'A'») para que la lectura sea más clara.
 - **Fuente:** [ffcv.es/competiciones](https://ffcv.es/competiciones/), consultada el 21/12/2026. Los horarios pueden cambiar; si cambia un partido, edítalo desde administración.
 - El calendario se embebe en `server/calendar.js` y `public/seed-data.js`; `node scripts/build-client-data.mjs` regenera el segundo a partir del primero.
@@ -188,7 +188,7 @@ La versión publicada en GitHub Pages no usa estas rutas HTTP de Express: el fro
 | `POST /api/auth/demo` | Login demo: `{ userId, acceptTerms: true }`. |
 | `POST /api/auth/accept-terms` | Acepta la versión vigente de las bases. |
 | `POST /api/auth/logout` | Cierra la sesión. |
-| `PUT /api/matches/:id/prediction` | Guarda o actualiza un pronóstico abierto. |
+| `PUT /api/matches/:id/prediction` | Guarda o actualiza un pronóstico del próximo partido abierto. |
 | `POST /api/admin/matches` | Crea un partido. |
 | `PUT /api/admin/matches/:id` | Edita un partido. |
 | `DELETE /api/admin/matches/:id` | Borra un partido y sus pronósticos. |
@@ -196,7 +196,7 @@ La versión publicada en GitHub Pages no usa estas rutas HTTP de Express: el fro
 | `DELETE /api/admin/matches/:id/result` | Quita el resultado y recalcula. |
 | `POST /api/admin/reset-demo` | Restaura los datos de ejemplo (solo con `DEMO_MODE=true`). |
 
-Códigos de error útiles: `UNAUTHENTICATED`, `TERMS_REQUIRED`, `FORBIDDEN`, `PRONOSTICOS_CERRADOS`, `PARTIDO_FINALIZADO`, `GOLES_INVALIDOS`, `ORIGEN_NO_PERMITIDO`, `PUBLICIDAD_INVALIDA`.
+Códigos de error útiles: `UNAUTHENTICATED`, `TERMS_REQUIRED`, `FORBIDDEN`, `PRONOSTICOS_CERRADOS`, `PRONOSTICOS_NO_ABIERTOS`, `PARTIDO_FINALIZADO`, `GOLES_INVALIDOS`, `ORIGEN_NO_PERMITIDO`, `PUBLICIDAD_INVALIDA`.
 
 ## Estructura
 
@@ -241,7 +241,7 @@ data/db.json                 se crea al arrancar Express (ignorado en git)
 npm test
 ```
 
-Las 24 pruebas usan una base de datos temporal y no tocan `data/db.json`. Cubren puntuación y desempates, clasificación demo, login demo y aceptación de bases, cierre de pronósticos, flujo de resultado 2-1 en la J16 con recálculo del podio, CRUD de partidos, reinicio de demo, protección de rutas de administración, control de origen y configuración. Los tests de API usan un reloj fijo para que los estados abierto / cerrado / finalizado sean deterministas.
+Las 24 pruebas usan una base de datos temporal y no tocan `data/db.json`. Cubren puntuación y desempates, clasificación demo, login demo y aceptación de bases, cierre de pronósticos, apertura exclusiva del próximo partido, flujo de resultado 2-1 en la J16 con recálculo del podio, CRUD de partidos, reinicio de demo, protección de rutas de administración, control de origen y configuración. Los tests de API usan un reloj fijo para que los estados abierto / próximamente / cerrado / finalizado sean deterministas.
 
 La variante Firebase se valida con los emuladores de Auth y Firestore y Chrome real: carga anónima sin datos, login y bases, panel admin con 4 pestañas, importación de 30 partidos, creación y borrado selectivo de datos de prueba, publicidad con frase/logo/imagen/PDF y validaciones, pronóstico privado por REST, resultado 2-1, publicación en `publicPredictions`, CRUD manual, estadísticas y exportaciones CSV, cambio ES/EN y diseño responsive.
 

@@ -659,12 +659,23 @@
     }
 
     const now = Date.now();
-    const publicMatches = matches
+    const sortedMatches = matches
       .slice()
-      .sort((a, b) => Date.parse(a.kickoffAt) - Date.parse(b.kickoffAt))
+      .sort((a, b) => Date.parse(a.kickoffAt) - Date.parse(b.kickoffAt));
+    const nextOpenMatch =
+      sortedMatches.find((match) => !hasResult(match) && Date.parse(match.kickoffAt) > now) ||
+      null;
+    const publicMatches = sortedMatches
       .map((match) => {
         const finished = hasResult(match);
-        const status = finished ? 'finished' : Date.parse(match.kickoffAt) > now ? 'open' : 'locked';
+        const kickoffMs = Date.parse(match.kickoffAt);
+        const status = finished
+          ? 'finished'
+          : kickoffMs <= now
+            ? 'locked'
+            : nextOpenMatch && nextOpenMatch.id === match.id
+              ? 'open'
+              : 'upcoming';
         const mine = signedIn ? myPredByMatch.get(match.id) || null : null;
         const score = mine && finished ? scorePrediction(mine, match) : null;
         const predictionCount =
@@ -755,6 +766,7 @@
         totals: {
           matches: publicMatches.length,
           open: publicMatches.filter((m) => m.status === 'open').length,
+          upcoming: publicMatches.filter((m) => m.status === 'upcoming').length,
           locked: publicMatches.filter((m) => m.status === 'locked').length,
           closed: publicMatches.filter((m) => m.status === 'locked').length,
           finished: publicMatches.filter((m) => m.status === 'finished').length,
@@ -807,6 +819,31 @@
     const awayGoals = parseGoals(body.awayGoals);
     if (homeGoals == null || awayGoals == null) {
       fail('GOLES_INVALIDOS', 400, 'Introduce un número entero de goles válido.');
+    }
+
+    const matchesSnap = await fsMod.getDocs(fsMod.collection(db, 'matches'));
+    const allMatches = docsOf(matchesSnap)
+      .map(normalizeMatchDoc)
+      .filter((m) => m.kickoffAt);
+    const nowMs = Date.now();
+    const targetMatch = allMatches.find((match) => match.id === matchId);
+    if (!targetMatch) fail('PARTIDO_NO_ENCONTRADO', 404, 'Ese partido no existe.');
+    if (hasResult(targetMatch)) {
+      fail('PARTIDO_FINALIZADO', 409, 'Este partido ya tiene resultado.');
+    }
+    if (Date.parse(targetMatch.kickoffAt) <= nowMs) {
+      fail('PRONOSTICOS_CERRADOS', 409, 'Los pronósticos ya están cerrados para este partido.');
+    }
+    const nextOpenMatch =
+      allMatches
+        .filter((match) => !hasResult(match) && Date.parse(match.kickoffAt) > nowMs)
+        .sort((a, b) => Date.parse(a.kickoffAt) - Date.parse(b.kickoffAt))[0] || null;
+    if (!nextOpenMatch || nextOpenMatch.id !== matchId) {
+      fail(
+        'PRONOSTICOS_NO_ABIERTOS',
+        409,
+        'Los pronósticos de este partido aún no están abiertos. Solo se puede pronosticar el próximo partido.',
+      );
     }
 
     const matchRef = fsMod.doc(db, 'matches', matchId);
@@ -1308,6 +1345,10 @@
     const rankingByUser = new Map(ranking.map((row) => [row.userId, row]));
 
     const now = Date.now();
+    const nextOpenMatch =
+      matches
+        .filter((match) => !hasResult(match) && Date.parse(match.kickoffAt) > now)
+        .sort((a, b) => Date.parse(a.kickoffAt) - Date.parse(b.kickoffAt))[0] || null;
     const realUsers = users.filter((u) => !u.testData);
     const testUsers = users.filter((u) => u.testData);
 
@@ -1459,7 +1500,13 @@
         const real = list.filter((p) => !p.testData).length;
         const test = list.filter((p) => p.testData).length;
         const finished = hasResult(match);
-        const status = finished ? 'finished' : Date.parse(match.kickoffAt) > now ? 'open' : 'locked';
+        const status = finished
+          ? 'finished'
+          : Date.parse(match.kickoffAt) <= now
+            ? 'locked'
+            : nextOpenMatch && nextOpenMatch.id === match.id
+              ? 'open'
+              : 'upcoming';
         return {
           matchId: match.id,
           matchday: match.matchday,
@@ -1498,17 +1545,16 @@
         realPredictions: allPreds.filter((p) => !p.testData).length,
         testPredictions: allPreds.filter((p) => p.testData).length,
         finishedMatches: matches.filter(hasResult).length,
-        openMatches: matches.filter((m) => !hasResult(m) && Date.parse(m.kickoffAt) > now).length,
+        openMatches: nextOpenMatch ? 1 : 0,
         matches: matches.length,
         accessEvents: totalAccess,
         accessSampled: access.length,
         visitsRecent: access.filter((l) => l.type === 'visit').length,
         loginsRecent: access.filter((l) => l.type === 'login').length,
         uniqueVisitorsRecent: new Set(access.map((l) => l.visitorId || l.uid || 'anon')).size,
-        predictionsOpen: allPreds.filter((p) => {
-          const m = matchesById.get(p.matchId);
-          return m && !hasResult(m) && Date.parse(m.kickoffAt) > now;
-        }).length,
+        predictionsOpen: nextOpenMatch
+          ? allPreds.filter((p) => p.matchId === nextOpenMatch.id).length
+          : 0,
       },
       users: userRows,
       matchdays,

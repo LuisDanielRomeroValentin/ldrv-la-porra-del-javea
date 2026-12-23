@@ -212,10 +212,14 @@ describe('API local de La Porra del Jávea', () => {
       assert.ok(Number.isInteger(byId[id].homeGoals));
       assert.ok(Number.isInteger(byId[id].awayGoals));
     }
-    // De la J16 a la J30 están abiertas y sin resultado.
+    // Solo la J16 está abierta; de la J17 a la J30 quedan próximamente.
     for (let matchday = 16; matchday <= 30; matchday += 1) {
       const id = `m_javea_${String(matchday).padStart(2, '0')}`;
-      assert.equal(byId[id].status, 'open', `La J${matchday} debe estar abierta`);
+      assert.equal(
+        byId[id].status,
+        matchday === 16 ? 'open' : 'upcoming',
+        `La J${matchday} debe estar ${matchday === 16 ? 'abierta' : 'próximamente'}`,
+      );
       assert.equal(byId[id].homeGoals, null);
       assert.equal(byId[id].awayGoals, null);
     }
@@ -250,7 +254,7 @@ describe('API local de La Porra del Jávea', () => {
 
     assert.deepEqual(state.meta, {
       nextMatchId: 'm_javea_16',
-      openMatches: 15,
+      openMatches: 1,
       finishedMatches: 15,
       rankedPlayers: 6,
       lastFinishedMatchday: 15,
@@ -318,7 +322,8 @@ describe('API local de La Porra del Jávea', () => {
     assert.equal(admin.data.viewer.termsAccepted, true);
     assert.deepEqual(admin.data.admin.totals, {
       matches: 30,
-      open: 15,
+      open: 1,
+      upcoming: 14,
       locked: 0,
       finished: 15,
       users: 7,
@@ -406,6 +411,23 @@ describe('API local de La Porra del Jávea', () => {
     const lucia = await loginOk('u_lucia');
     const save = (body) =>
       request('/api/matches/m_javea_16/prediction', { method: 'PUT', body, cookie: lucia.cookie });
+
+    // Solo el próximo partido (J16) admite pronósticos; la J17 queda próximamente.
+    expectError(
+      await request('/api/matches/m_javea_17/prediction', {
+        method: 'PUT',
+        body: { homeGoals: 1, awayGoals: 0 },
+        cookie: lucia.cookie,
+      }),
+      409,
+      'PRONOSTICOS_NO_ABIERTOS',
+    );
+    assert.equal(
+      store.data.predictions.some(
+        (prediction) => prediction.matchId === 'm_javea_17' && prediction.userId === 'u_lucia',
+      ),
+      false,
+    );
 
     const first = await save({ homeGoals: 4, awayGoals: 0 });
     assert.equal(first.status, 200);
@@ -583,12 +605,14 @@ describe('API local de La Porra del Jávea', () => {
     assert.equal(entered.data.meta.lastFinishedMatchday, 16);
     assert.deepEqual(entered.data.meta, {
       nextMatchId: 'm_javea_17',
-      openMatches: 14,
+      openMatches: 1,
       finishedMatches: 16,
       rankedPlayers: 6,
       lastFinishedMatchday: 16,
       totalPredictions: 19,
     });
+    assert.equal(publicMatch(entered.data, 'm_javea_17').status, 'open');
+    assert.equal(publicMatch(entered.data, 'm_javea_18').status, 'upcoming');
     assert.deepEqual(
       entered.data.ranking.slice(0, 3).map((row) => [row.name, row.played, row.exacts, row.points, row.weightedScore]),
       [
@@ -601,7 +625,8 @@ describe('API local de La Porra del Jávea', () => {
       entered.data.ranking.map((row) => row.name),
       ['Marcos Blasco', 'Lucía Ferrer', 'Carmen Ribes', 'Diego Serrano', 'Nuria Font', 'Toni Mata'],
     );
-    assert.equal(entered.data.admin.totals.open, 14);
+    assert.equal(entered.data.admin.totals.open, 1);
+    assert.equal(entered.data.admin.totals.upcoming, 13);
     assert.equal(entered.data.admin.totals.finished, 16);
     assert.equal(entered.data.admin.totals.locked, 0);
     assert.equal(entered.data.admin.totals.matches, 30);
@@ -649,6 +674,9 @@ describe('API local de La Porra del Jávea', () => {
     assert.equal(reopened.resultEnteredAt, null);
     assert.equal(cleared.data.meta.lastFinishedMatchday, 15);
     assert.equal(cleared.data.meta.finishedMatches, 15);
+    assert.equal(cleared.data.meta.openMatches, 1);
+    assert.equal(cleared.data.meta.nextMatchId, 'm_javea_16');
+    assert.equal(publicMatch(cleared.data, 'm_javea_17').status, 'upcoming');
     assert.equal(reopened.myPrediction, null);
     const luciaAfterClear = await request('/api/bootstrap', { cookie: lucia.cookie });
     const luciaReopened = publicMatch(luciaAfterClear.data, 'm_javea_16');
@@ -808,7 +836,7 @@ describe('API local de La Porra del Jávea', () => {
     assert.equal(reset.data.meta.totalPredictions, 19);
     assert.deepEqual(reset.data.meta, {
       nextMatchId: 'm_javea_16',
-      openMatches: 15,
+      openMatches: 1,
       finishedMatches: 15,
       rankedPlayers: 6,
       lastFinishedMatchday: 15,
@@ -818,7 +846,8 @@ describe('API local de La Porra del Jávea', () => {
     assert.equal(reset.data.viewer.role, 'admin');
     assert.deepEqual(reset.data.admin.totals, {
       matches: 30,
-      open: 15,
+      open: 1,
+      upcoming: 14,
       locked: 0,
       finished: 15,
       users: 7,

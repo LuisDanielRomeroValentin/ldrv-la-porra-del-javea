@@ -1311,7 +1311,9 @@
       ? `<span class="calendar-state calendar-state--done">${t('calendar.stateDone')}</span>`
       : isNext
         ? `<span class="calendar-state calendar-state--next">${ICON.star} ${t('calendar.stateNext')}</span>`
-        : `<span class="calendar-state calendar-state--open">${t('calendar.stateOpen')}</span>`;
+        : match.status === 'locked'
+          ? `<span class="calendar-state calendar-state--locked">${t('calendar.stateLocked')}</span>`
+          : `<span class="calendar-state calendar-state--upcoming">${t('calendar.stateUpcoming')}</span>`;
     const middle = finished
       ? `<span class="calendar-score" aria-label="${esc(t('calendar.scoreAria', { home: match.homeGoals, away: match.awayGoals }))}">${match.homeGoals} – ${match.awayGoals}</span>`
       : `<span class="calendar-vs" aria-hidden="true">vs</span>`;
@@ -1358,7 +1360,9 @@
     const first = matches[0];
     const last = matches[matches.length - 1];
     const finishedCount = matches.filter((match) => match.status === 'finished').length;
-    const openCount = matches.filter((match) => match.status === 'open').length;
+    const playableCount = matches.filter(
+      (match) => match.status === 'open' || match.status === 'upcoming',
+    ).length;
     const rangeLabel =
       first.matchday === last.matchday
         ? t('calendar.roundOne', { n: first.matchday })
@@ -1370,8 +1374,10 @@
       chip = `<span class="calendar-round-chip calendar-round-chip--next">${ICON.star} ${t('calendar.chipNext', { n: roundNext.matchday })}</span>`;
     } else if (finishedCount === matches.length) {
       chip = `<span class="calendar-round-chip">${ICON.check} ${t('calendar.chipDone', { count: finishedCount })}</span>`;
+    } else if (playableCount > 0) {
+      chip = `<span class="calendar-round-chip">${ICON.clock} ${t('calendar.chipOpen', { count: playableCount })}</span>`;
     } else {
-      chip = `<span class="calendar-round-chip">${ICON.clock} ${t('calendar.chipOpen', { count: openCount })}</span>`;
+      chip = `<span class="calendar-round-chip">${ICON.clock} ${t('calendar.chipLocked', { count: matches.length - finishedCount })}</span>`;
     }
 
     return `
@@ -1786,7 +1792,7 @@
   // ---------- Panel de administración ----------
 
   function adminMatchSort(a, b) {
-    const order = { open: 0, locked: 1, finished: 2 };
+    const order = { open: 0, locked: 1, upcoming: 2, finished: 3 };
     const diff = (order[a.status] ?? 9) - (order[b.status] ?? 9);
     if (diff !== 0) return diff;
     if (a.status === 'finished') return new Date(b.kickoffAt) - new Date(a.kickoffAt);
@@ -1797,8 +1803,9 @@
     const statusInfo = {
       open: { label: t('admin.statusOpen'), cls: 'open' },
       locked: { label: t('admin.statusLocked'), cls: 'locked' },
+      upcoming: { label: t('admin.statusUpcoming'), cls: 'upcoming' },
       finished: { label: t('admin.statusFinished'), cls: 'finished' },
-    }[match.status];
+    }[match.status] || { label: t('admin.statusUpcoming'), cls: 'upcoming' };
 
     const teamsHtml =
       match.status === 'finished'
@@ -1819,6 +1826,11 @@
         count === 1
           ? t('admin.metaLockedOne')
           : t('admin.metaLockedMany', { count });
+    } else if (match.status === 'upcoming') {
+      metaText =
+        count === 1
+          ? t('admin.metaUpcomingOne')
+          : t('admin.metaUpcomingMany', { count });
     } else {
       metaText =
         count === 1
@@ -1873,6 +1885,7 @@
     const filters = [
       { key: 'all', label: t('admin.filterAll'), count: totals.matches, test: () => true },
       { key: 'open', label: t('admin.filterOpen'), count: totals.open, test: (m) => m.status === 'open' },
+      { key: 'upcoming', label: t('admin.filterUpcoming'), count: totals.upcoming ?? 0, test: (m) => m.status === 'upcoming' },
       { key: 'locked', label: t('admin.filterLocked'), count: totals.locked, test: (m) => m.status === 'locked' },
       { key: 'finished', label: t('admin.filterFinished'), count: totals.finished, test: (m) => m.status === 'finished' },
     ];
@@ -1882,6 +1895,7 @@
     const emptyMessages = {
       all: t('admin.emptyAll'),
       open: t('admin.emptyOpen'),
+      upcoming: t('admin.emptyUpcoming'),
       locked: t('admin.emptyLocked'),
       finished: t('admin.emptyFinished'),
     };
@@ -2097,6 +2111,7 @@
     const filters = [
       { key: 'all', label: t('admin.filterAll'), count: totals.matches, test: () => true },
       { key: 'open', label: t('admin.filterOpen'), count: totals.open, test: (m) => m.status === 'open' },
+      { key: 'upcoming', label: t('admin.filterUpcoming'), count: totals.upcoming ?? 0, test: (m) => m.status === 'upcoming' },
       { key: 'locked', label: t('admin.filterLocked'), count: totals.locked, test: (m) => m.status === 'locked' },
       { key: 'finished', label: t('admin.filterFinished'), count: totals.finished, test: (m) => m.status === 'finished' },
     ];
@@ -2105,6 +2120,7 @@
     const emptyMessages = {
       all: t('admin.emptyAll'),
       open: t('admin.emptyOpen'),
+      upcoming: t('admin.emptyUpcoming'),
       locked: t('admin.emptyLocked'),
       finished: t('admin.emptyFinished'),
     };
@@ -2216,7 +2232,12 @@
       const headers = en
         ? ['Matchday', 'Home', 'Away', 'Kickoff', 'Status', 'Home goals', 'Away goals', 'Predictions', 'Real', 'Test', 'Eligible players', 'Participation %']
         : ['Jornada', 'Local', 'Visitante', 'Inicio', 'Estado', 'Goles local', 'Goles visitante', 'Pronósticos', 'Reales', 'Prueba', 'Jugadores', 'Participación %'];
-      const statusLabel = { finished: t('insights.statusFinished'), open: t('insights.statusOpen'), locked: t('insights.statusLocked') };
+      const statusLabel = {
+        finished: t('insights.statusFinished'),
+        open: t('insights.statusOpen'),
+        locked: t('insights.statusLocked'),
+        upcoming: t('insights.statusUpcoming'),
+      };
       const rows = data.matchdays.map((m) => [
         m.matchday, m.homeTeam, m.awayTeam, m.kickoffAt || '', statusLabel[m.status] || m.status,
         m.homeGoals == null ? '' : m.homeGoals, m.awayGoals == null ? '' : m.awayGoals,
@@ -2336,12 +2357,13 @@
       finished: { label: t('insights.statusFinished'), cls: 'finished' },
       open: { label: t('insights.statusOpen'), cls: 'open' },
       locked: { label: t('insights.statusLocked'), cls: 'locked' },
+      upcoming: { label: t('insights.statusUpcoming'), cls: 'upcoming' },
     };
 
     const matchdayRows = d.matchdays.length
       ? d.matchdays
           .map((m) => {
-            const info = statusInfo[m.status] || statusInfo.open;
+            const info = statusInfo[m.status] || statusInfo.upcoming;
             const pct = clamp(Number(m.participationPct) || 0, 0, 100);
             return `<tr>
               <td><span class="insights-jornada">J${esc(m.matchday)}</span></td>
@@ -3285,7 +3307,11 @@
         openLoginDialog(t('auth.expired'));
       } else if (error.code === 'TERMS_REQUIRED') {
         openTermsGate();
-      } else if (error.code === 'PRONOSTICOS_CERRADOS' || error.code === 'PARTIDO_FINALIZADO') {
+      } else if (
+        error.code === 'PRONOSTICOS_CERRADOS' ||
+        error.code === 'PARTIDO_FINALIZADO' ||
+        error.code === 'PRONOSTICOS_NO_ABIERTOS'
+      ) {
         showToast(error.message, 'info');
         await refreshState({ silent: false });
       } else {

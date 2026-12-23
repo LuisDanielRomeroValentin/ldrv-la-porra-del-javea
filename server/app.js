@@ -44,9 +44,16 @@ function toInteger(value) {
   return NaN;
 }
 
-function matchStatus(match, now = Date.now()) {
-  if (hasResult(match)) return 'finished';
-  return new Date(match.kickoffAt).getTime() > now ? 'open' : 'locked';
+function resolveMatchStatuses(matches, now = Date.now()) {
+  const nextOpen = matches
+    .filter((match) => !hasResult(match) && new Date(match.kickoffAt).getTime() > now)
+    .sort((a, b) => new Date(a.kickoffAt) - new Date(b.kickoffAt))[0] || null;
+
+  return (match) => {
+    if (hasResult(match)) return 'finished';
+    if (new Date(match.kickoffAt).getTime() <= now) return 'locked';
+    return nextOpen && nextOpen.id === match.id ? 'open' : 'upcoming';
+  };
 }
 
 function parseMatchPayload(body = {}) {
@@ -223,10 +230,11 @@ export function createApp({ config, store, rootDir, now = () => Date.now() }) {
     const ranking = computeRanking(users, matches, predictions);
     const rankingByUser = new Map(ranking.map((row) => [row.userId, row]));
 
+    const statusFor = resolveMatchStatuses(matches, currentTime);
     const publicMatches = [...matches]
       .sort((a, b) => new Date(a.kickoffAt) - new Date(b.kickoffAt))
       .map((match) => {
-        const status = matchStatus(match, currentTime);
+        const status = statusFor(match);
         const mine = session
           ? predictions.find(
               (prediction) =>
@@ -323,6 +331,7 @@ export function createApp({ config, store, rootDir, now = () => Date.now() }) {
               totals: {
                 matches: publicMatches.length,
                 open: openMatches.length,
+                upcoming: publicMatches.filter((match) => match.status === 'upcoming').length,
                 locked: publicMatches.filter((match) => match.status === 'locked').length,
                 finished: finishedMatches.length,
                 users: users.length,
@@ -542,12 +551,20 @@ export function createApp({ config, store, rootDir, now = () => Date.now() }) {
     const match = store.data.matches.find((candidate) => candidate.id === req.params.id);
     if (!match) throw new ApiError(404, 'PARTIDO_NO_ENCONTRADO', 'Ese partido no existe.');
 
-    const status = matchStatus(match, now());
+    const matchNow = now();
+    const status = resolveMatchStatuses(store.data.matches, matchNow)(match);
     if (status === 'finished') {
       throw new ApiError(409, 'PARTIDO_FINALIZADO', 'Este partido ya tiene resultado.');
     }
     if (status === 'locked') {
       throw new ApiError(409, 'PRONOSTICOS_CERRADOS', 'Los pronósticos ya están cerrados para este partido.');
+    }
+    if (status === 'upcoming') {
+      throw new ApiError(
+        409,
+        'PRONOSTICOS_NO_ABIERTOS',
+        'Los pronósticos de este partido aún no están abiertos. Solo se puede pronosticar el próximo partido.',
+      );
     }
 
     const homeGoals = parseGoals(req.body?.homeGoals, 'Goles del equipo local');

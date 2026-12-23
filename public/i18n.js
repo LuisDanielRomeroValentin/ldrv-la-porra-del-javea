@@ -195,8 +195,7 @@
     `,
 
     'hero.eyebrow': 'La porra de la afición · Temporada {season}',
-    'hero.titleHtml':
-      'Acierta el resultado.<br /><span class="hl">Presume de porra.</span>',
+    'hero.titleHtml': 'Acierta el resultado.',
     'hero.lead':
       'Cada semana, un partido y un pronóstico. Sin apuestas ni dinero: solo tus goles, tus puntos y el orgullo de liderar la clasificación de la afición.',
     'hero.leadMobile':
@@ -317,6 +316,8 @@
     'calendar.stateDone': 'Final',
     'calendar.stateNext': 'Próximo',
     'calendar.stateOpen': 'Abierto',
+    'calendar.stateLocked': 'Cerrado',
+    'calendar.stateUpcoming': 'Próximamente',
     'calendar.scoreAria': 'Resultado {home} a {away}',
     'calendar.rowLabelFinished':
       'Jornada {n}: {home} {homeGoals} a {awayGoals}, {away}',
@@ -328,6 +329,7 @@
     'calendar.chipNext': 'Próximo: J{n}',
     'calendar.chipDone': '{count} con resultado',
     'calendar.chipOpen': '{count} por jugar',
+    'calendar.chipLocked': '{count} pendientes',
     'calendar.matchOne': '{count} partido',
     'calendar.matchMany': '{count} partidos',
 
@@ -425,6 +427,7 @@
     'admin.filterAria': 'Filtrar partidos',
     'admin.filterAll': 'Todos',
     'admin.filterOpen': 'Abiertos',
+    'admin.filterUpcoming': 'Próximamente',
     'admin.filterLocked': 'Por finalizar',
     'admin.filterFinished': 'Finalizados',
     'admin.demoActive': 'Modo demo activo',
@@ -434,6 +437,8 @@
       'Todavía no hay partidos publicados. Crea el primero para abrir la porra.',
     'admin.emptyOpen':
       'No hay partidos abiertos. Publica el próximo o quita el resultado de un partido que aún no haya empezado.',
+    'admin.emptyUpcoming':
+      'No hay partidos próximos. Los pronósticos solo se abren para el siguiente partido del calendario.',
     'admin.emptyLocked':
       'No hay partidos pendientes de resultado. Cuando empiece un partido aparecerá aquí para puntuarlo.',
     'admin.emptyFinished':
@@ -451,6 +456,7 @@
     'admin.termsPending': 'Pendiente',
     'admin.statusOpen': 'Abierto',
     'admin.statusLocked': 'Pendiente de resultado',
+    'admin.statusUpcoming': 'Próximamente',
     'admin.statusFinished': 'Finalizado',
     'admin.metaOpenOne': 'Cierra al iniciar el partido · 1 pronóstico guardado',
     'admin.metaOpenMany':
@@ -459,6 +465,9 @@
       'El partido ya empezó · 1 pronóstico esperando resultado',
     'admin.metaLockedMany':
       'El partido ya empezó · {count} pronósticos esperando resultado',
+    'admin.metaUpcomingOne': 'Los pronósticos aún no están abiertos · 1 pronóstico guardado',
+    'admin.metaUpcomingMany':
+      'Los pronósticos aún no están abiertos · {count} pronósticos guardados',
     'admin.metaFinishedOne': 'Resultado registrado · 1 pronóstico puntuado',
     'admin.metaFinishedMany':
       'Resultado registrado · {count} pronósticos puntuados',
@@ -770,8 +779,7 @@
     `,
 
     'hero.eyebrow': 'The fans’ prediction game · {season} season',
-    'hero.titleHtml':
-      'Call the score.<br /><span class="hl">Show off your calls.</span>',
+    'hero.titleHtml': 'Call the score.',
     'hero.lead':
       'Every week, one match and one prediction. No betting, no money: just your goals, your points and the pride of topping the fans’ standings.',
     'hero.leadMobile':
@@ -891,6 +899,8 @@
     'calendar.stateDone': 'Final',
     'calendar.stateNext': 'Next',
     'calendar.stateOpen': 'Open',
+    'calendar.stateLocked': 'Locked',
+    'calendar.stateUpcoming': 'Upcoming',
     'calendar.scoreAria': 'Score {home} to {away}',
     'calendar.rowLabelFinished':
       'Matchday {n}: {home} {homeGoals} to {awayGoals}, {away}',
@@ -902,6 +912,7 @@
     'calendar.chipNext': 'Next: MD{n}',
     'calendar.chipDone': '{count} with results',
     'calendar.chipOpen': '{count} to play',
+    'calendar.chipLocked': '{count} pending',
     'calendar.matchOne': '{count} match',
     'calendar.matchMany': '{count} matches',
 
@@ -999,6 +1010,7 @@
     'admin.filterAria': 'Filter matches',
     'admin.filterAll': 'All',
     'admin.filterOpen': 'Open',
+    'admin.filterUpcoming': 'Upcoming',
     'admin.filterLocked': 'Awaiting result',
     'admin.filterFinished': 'Finished',
     'admin.demoActive': 'Demo mode active',
@@ -1008,6 +1020,8 @@
       'No matches have been published yet. Create the first one to open the game.',
     'admin.emptyOpen':
       'There are no open matches. Publish the next one or remove the result from a match that hasn’t kicked off yet.',
+    'admin.emptyUpcoming':
+      'There are no upcoming matches. Predictions only open for the next match in the calendar.',
     'admin.emptyLocked':
       'There are no matches awaiting a result. When a match kicks off it will appear here to be scored.',
     'admin.emptyFinished':
@@ -1025,6 +1039,7 @@
     'admin.termsPending': 'Pending',
     'admin.statusOpen': 'Open',
     'admin.statusLocked': 'Awaiting result',
+    'admin.statusUpcoming': 'Upcoming',
     'admin.statusFinished': 'Finished',
     'admin.metaOpenOne': 'Closes at kick-off · 1 prediction saved',
     'admin.metaOpenMany': 'Closes at kick-off · {count} predictions saved',
@@ -1032,6 +1047,9 @@
       'Match has kicked off · 1 prediction awaiting the result',
     'admin.metaLockedMany':
       'Match has kicked off · {count} predictions awaiting the result',
+    'admin.metaUpcomingOne': 'Predictions are not open yet · 1 prediction saved',
+    'admin.metaUpcomingMany':
+      'Predictions are not open yet · {count} predictions saved',
     'admin.metaFinishedOne': 'Result recorded · 1 prediction scored',
     'admin.metaFinishedMany':
       'Result recorded · {count} predictions scored',
