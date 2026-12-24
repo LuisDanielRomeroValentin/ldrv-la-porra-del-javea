@@ -1068,10 +1068,6 @@
     return /Android/i.test(navigator.userAgent || '');
   }
 
-  function isInAppBrowser() {
-    return /(WhatsApp|Instagram|FBAN|FBAV|FB_IAB|Line\/|Twitter|TikTok)/i.test(navigator.userAgent || '');
-  }
-
   function renderInstallHelp() {
     if (!els.installSteps || !els.installNote) return;
     const stepsKey = isIosDevice()
@@ -1130,6 +1126,57 @@
     ctx.closePath();
   }
 
+  function drawBrandMark(ctx, x, y, size) {
+    ctx.save();
+    ctx.fillStyle = '#102A43';
+    roundRectPath(ctx, x, y, size, size, size * 0.3);
+    ctx.fill();
+    ctx.fillStyle = '#E85D45';
+    ctx.beginPath();
+    ctx.arc(x + size / 2, y + size / 2, size * 0.328, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#F3C766';
+    ctx.beginPath();
+    ctx.arc(x + size * 0.75, y + size * 0.25, size * 0.078, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFF8EE';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.round(size * 0.66)}px Georgia, "Times New Roman", serif`;
+    ctx.fillText('P', x + size / 2, y + size / 2 + size * 0.03);
+    ctx.restore();
+  }
+
+  function drawFittedText(
+    ctx,
+    text,
+    x,
+    y,
+    maxWidth,
+    {
+      weight = '700',
+      size = 48,
+      minSize = 22,
+      family = 'Georgia, "Times New Roman", serif',
+      color = '#102A43',
+      align = 'center',
+      baseline = 'middle',
+    } = {},
+  ) {
+    let fontSize = size;
+    ctx.textAlign = align;
+    ctx.textBaseline = baseline;
+    ctx.fillStyle = color;
+    while (fontSize > minSize) {
+      ctx.font = `${weight} ${fontSize}px ${family}`;
+      if (ctx.measureText(text).width <= maxWidth) break;
+      fontSize -= 2;
+    }
+    ctx.font = `${weight} ${fontSize}px ${family}`;
+    ctx.fillText(text, x, y, maxWidth);
+    return fontSize;
+  }
+
   function drawShareCanvas() {
     const width = 1200;
     const height = 630;
@@ -1155,27 +1202,7 @@
     blob(60, 640, 260, 'rgba(243, 199, 102, 0.2)');
     blob(1160, 580, 150, 'rgba(14, 124, 116, 0.1)');
 
-    const lx = 72;
-    const ly = 72;
-    const ls = 140;
-    ctx.fillStyle = '#102A43';
-    roundRectPath(ctx, lx, ly, ls, ls, 42);
-    ctx.fill();
-    const logoCx = lx + ls / 2;
-    const logoCy = ly + ls / 2;
-    ctx.fillStyle = '#E85D45';
-    ctx.beginPath();
-    ctx.arc(logoCx, logoCy, ls * 0.328, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#F3C766';
-    ctx.beginPath();
-    ctx.arc(lx + ls * 0.75, ly + ls * 0.25, ls * 0.078, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#FFF8EE';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = `700 ${Math.round(ls * 0.66)}px Georgia, "Times New Roman", serif`;
-    ctx.fillText('P', logoCx, logoCy + ls * 0.03);
+    drawBrandMark(ctx, 72, 72, 140);
 
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
@@ -1246,35 +1273,7 @@
     return shareFilePromise;
   }
 
-  async function handleShareWhatsapp() {
-    const url = getShareUrl();
-    const text = `${t('share.message')} ${url}`;
-    if (typeof navigator.share === 'function') {
-      let file = null;
-      try {
-        file = await buildShareFile();
-      } catch {
-        file = null;
-      }
-      if (
-        file &&
-        typeof navigator.canShare === 'function' &&
-        navigator.canShare({ files: [file] })
-      ) {
-        try {
-          await navigator.share({ title: APP_NAME, text, url, files: [file] });
-          return;
-        } catch (error) {
-          if (error && error.name === 'AbortError') return;
-        }
-      }
-      try {
-        await navigator.share({ title: APP_NAME, text, url });
-        return;
-      } catch (error) {
-        if (error && error.name === 'AbortError') return;
-      }
-    }
+  function openWhatsAppFallback(text) {
     const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
     const opened = window.open(waUrl, '_blank');
     if (opened) {
@@ -1286,6 +1285,308 @@
     } else {
       window.location.href = waUrl;
     }
+  }
+
+  async function shareNativeOrFallback({ title, text, url, file, fallbackText = text }) {
+    if (typeof navigator.share === 'function') {
+      if (
+        file &&
+        typeof navigator.canShare === 'function' &&
+        navigator.canShare({ files: [file] })
+      ) {
+        try {
+          await navigator.share({ title, text, url, files: [file] });
+          return;
+        } catch (error) {
+          if (error && error.name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.share({ title, text, url });
+        return;
+      } catch (error) {
+        if (error && error.name === 'AbortError') return;
+      }
+    }
+    openWhatsAppFallback(fallbackText);
+  }
+
+  async function handleShareWhatsapp() {
+    const url = getShareUrl();
+    const text = t('share.message');
+    let file = null;
+    if (typeof navigator.share === 'function') {
+      try {
+        file = await buildShareFile();
+      } catch {
+        file = null;
+      }
+    }
+    await shareNativeOrFallback({
+      title: APP_NAME,
+      text,
+      url,
+      file,
+      fallbackText: `${text} ${url}`,
+    });
+  }
+
+  function drawPredictionShareCanvas(match, prediction) {
+    const width = 1080;
+    const height = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    const background = ctx.createLinearGradient(0, 0, 0, height);
+    background.addColorStop(0, '#FFF8EE');
+    background.addColorStop(1, '#F3E8D6');
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, width, height);
+
+    const blob = (x, y, r, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    blob(1060, 70, 300, 'rgba(232, 93, 69, 0.14)');
+    blob(40, 1280, 280, 'rgba(243, 199, 102, 0.2)');
+    blob(1070, 1270, 190, 'rgba(14, 124, 116, 0.1)');
+
+    // Cabecera
+    drawBrandMark(ctx, 64, 64, 104);
+    drawFittedText(ctx, APP_NAME, 190, 118, 820, {
+      size: 46,
+      minSize: 30,
+      align: 'left',
+      baseline: 'alphabetic',
+      color: '#102A43',
+    });
+    const viewerName = ui.state.viewer?.name || '';
+    const byLine = viewerName
+      ? t('sharePrediction.by', { name: viewerName })
+      : t('sharePrediction.label');
+    drawFittedText(ctx, byLine, 192, 156, 820, {
+      weight: '400',
+      size: 26,
+      minSize: 18,
+      family: '"Segoe UI", Arial, sans-serif',
+      align: 'left',
+      baseline: 'alphabetic',
+      color: '#445464',
+    });
+
+    // Tarjeta del partido
+    ctx.save();
+    ctx.shadowColor = 'rgba(12, 35, 56, 0.14)';
+    ctx.shadowBlur = 48;
+    ctx.shadowOffsetY = 20;
+    ctx.fillStyle = '#FFFFFF';
+    roundRectPath(ctx, 56, 220, 968, 800, 56);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(16, 42, 67, 0.06)';
+    ctx.lineWidth = 2;
+    roundRectPath(ctx, 56, 220, 968, 800, 56);
+    ctx.stroke();
+
+    const matchdayLabel = t('common.matchday', { n: match.matchday });
+    ctx.font = '700 30px "Segoe UI", Arial, sans-serif';
+    const matchdayWidth = Math.min(ctx.measureText(matchdayLabel).width + 64, 880);
+    ctx.fillStyle = '#102A43';
+    roundRectPath(ctx, 540 - matchdayWidth / 2, 258, matchdayWidth, 58, 29);
+    ctx.fill();
+    ctx.fillStyle = '#FFF8EE';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(matchdayLabel, 540, 288);
+
+    drawFittedText(ctx, kickoffFull(match.kickoffAt), 540, 374, 860, {
+      weight: '400',
+      size: 30,
+      minSize: 20,
+      family: '"Segoe UI", Arial, sans-serif',
+      color: '#445464',
+      baseline: 'middle',
+    });
+
+    drawFittedText(ctx, match.homeTeam, 296, 516, 360, {
+      size: 48,
+      minSize: 24,
+      color: '#102A43',
+      baseline: 'middle',
+    });
+    drawFittedText(ctx, match.awayTeam, 784, 516, 360, {
+      size: 48,
+      minSize: 24,
+      color: '#102A43',
+      baseline: 'middle',
+    });
+    ctx.font = '700 30px "Segoe UI", Arial, sans-serif';
+    ctx.fillStyle = '#A97816';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('VS', 540, 516);
+
+    ctx.font = '700 21px "Segoe UI", Arial, sans-serif';
+    ctx.fillStyle = '#74818E';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(t('ticket.home').toUpperCase(), 296, 574);
+    ctx.fillText(t('ticket.away').toUpperCase(), 784, 574);
+
+    const scoreText = `${prediction.homeGoals} – ${prediction.awayGoals}`;
+    drawFittedText(ctx, scoreText, 540, 730, 720, {
+      size: 172,
+      minSize: 96,
+      color: '#E85D45',
+      baseline: 'middle',
+    });
+
+    const labelText = t('sharePrediction.label');
+    ctx.font = '800 25px "Segoe UI", Arial, sans-serif';
+    const labelWidth = Math.min(ctx.measureText(labelText).width + 56, 820);
+    ctx.fillStyle = '#FBE8E2';
+    roundRectPath(ctx, 540 - labelWidth / 2, 832, labelWidth, 48, 24);
+    ctx.fill();
+    ctx.fillStyle = '#C84832';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(labelText, 540, 856);
+
+    const plenoText = t('ticket.plenoBadge', { points: ui.state.app.scoring.exactPoints });
+    ctx.font = '700 25px "Segoe UI", Arial, sans-serif';
+    const plenoWidth = Math.min(ctx.measureText(plenoText).width + 60, 820);
+    ctx.fillStyle = '#FBF1D8';
+    roundRectPath(ctx, 540 - plenoWidth / 2, 908, plenoWidth, 48, 24);
+    ctx.fill();
+    ctx.fillStyle = '#7A570D';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(plenoText, 540, 933);
+
+    // Llamada a la acción y enlace
+    drawFittedText(ctx, t('sharePrediction.cta'), 540, 1088, 950, {
+      size: 46,
+      minSize: 30,
+      color: '#102A43',
+      baseline: 'middle',
+    });
+    drawFittedText(ctx, t('sharePrediction.ctaSub'), 540, 1148, 920, {
+      weight: '400',
+      size: 28,
+      minSize: 19,
+      family: '"Segoe UI", Arial, sans-serif',
+      color: '#445464',
+      baseline: 'middle',
+    });
+
+    const urlText = getShareUrl().replace(/^https?:\/\//i, '').replace(/\/$/, '');
+    let urlFontSize = 28;
+    ctx.font = `700 ${urlFontSize}px "Segoe UI", Arial, sans-serif`;
+    while (ctx.measureText(urlText).width > 880 && urlFontSize > 16) {
+      urlFontSize -= 1;
+      ctx.font = `700 ${urlFontSize}px "Segoe UI", Arial, sans-serif`;
+    }
+    const urlPillWidth = Math.min(ctx.measureText(urlText).width + 64, 960);
+    ctx.fillStyle = '#102A43';
+    roundRectPath(ctx, 540 - urlPillWidth / 2, 1198, urlPillWidth, 62, 31);
+    ctx.fill();
+    ctx.fillStyle = '#FFF8EE';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(urlText, 540, 1230);
+
+    drawFittedText(ctx, t('sharePrediction.finePrint'), 540, 1302, 900, {
+      weight: '400',
+      size: 22,
+      minSize: 16,
+      family: '"Segoe UI", Arial, sans-serif',
+      color: '#74818E',
+      baseline: 'middle',
+    });
+
+    return canvas;
+  }
+
+  const predictionShareCache = new Map();
+
+  function buildPredictionShareFile(match, prediction) {
+    const cacheKey = [
+      ui.lang,
+      ui.state.viewer?.id || '',
+      ui.state.viewer?.name || '',
+      match.id,
+      match.homeTeam,
+      match.awayTeam,
+      match.matchday,
+      match.kickoffAt,
+      prediction.homeGoals,
+      prediction.awayGoals,
+    ].join('|');
+    if (!predictionShareCache.has(cacheKey)) {
+      const promise = new Promise((resolve) => {
+        const canvas = drawPredictionShareCanvas(match, prediction);
+        if (!canvas || typeof canvas.toBlob !== 'function') {
+          resolve(null);
+          return;
+        }
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            resolve(null);
+            return;
+          }
+          try {
+            resolve(
+              new File([blob], 'la-porra-del-javea-mi-apuesta.png', { type: 'image/png' }),
+            );
+          } catch {
+            resolve(null);
+          }
+        }, 'image/png');
+      }).catch(() => null);
+      if (predictionShareCache.size >= 12) {
+        predictionShareCache.clear();
+      }
+      predictionShareCache.set(cacheKey, promise);
+    }
+    return predictionShareCache.get(cacheKey);
+  }
+
+  async function handleSharePrediction(matchId) {
+    const match = getMatch(matchId);
+    const saved = match?.myPrediction;
+    if (!match || !saved) {
+      showToast(t('predictor.shareNeedSaved'), 'info');
+      return;
+    }
+    const prediction = { homeGoals: saved.homeGoals, awayGoals: saved.awayGoals };
+    const url = getShareUrl();
+    const text = t('sharePrediction.message', {
+      home: match.homeTeam,
+      away: match.awayTeam,
+      n: match.matchday,
+      homeGoals: prediction.homeGoals,
+      awayGoals: prediction.awayGoals,
+    });
+    let file = null;
+    if (typeof navigator.share === 'function') {
+      try {
+        file = await buildPredictionShareFile(match, prediction);
+      } catch {
+        file = null;
+      }
+    }
+    await shareNativeOrFallback({
+      title: `${APP_NAME} · ${match.homeTeam} – ${match.awayTeam}`,
+      text,
+      url,
+      file,
+      fallbackText: `${text} ${url}`,
+    });
   }
 
   function registerServiceWorker() {
@@ -1484,6 +1785,12 @@
         ? `<span class="save-chip save-chip--dirty">${t('predictor.statusDirty')}</span>`
         : `<span class="save-chip save-chip--ok">${ICON.check} ${t('predictor.statusSaved')}</span>`
       : `<span class="save-chip">${t('predictor.statusUnsaved')}</span>`;
+    const shareDisabled = !p.saved || p.dirty;
+    const shareTitle = !p.saved
+      ? t('predictor.shareNeedSaved')
+      : p.dirty
+        ? t('predictor.shareDirtyHint')
+        : t('predictor.shareTitle');
 
     const homeGoalsAria = esc(t('predictor.teamGoalsAria', { team: match.homeTeam }));
     const awayGoalsAria = esc(t('predictor.teamGoalsAria', { team: match.awayTeam }));
@@ -1530,6 +1837,11 @@
           <div class="predictor-primary-actions">
             <button class="btn btn-primary btn-save" id="save-prediction-btn" type="button" data-save-prediction ${saveDisabled ? 'disabled' : ''}>${saveLabel}</button>
             <span id="predictor-status">${statusChip}</span>
+            ${
+              p.saved
+                ? `<button class="btn btn-whatsapp btn-share-prediction" id="share-prediction-btn" type="button" data-share-prediction="${esc(match.id)}" title="${esc(shareTitle)}" aria-label="${esc(t('predictor.shareAria'))}" ${shareDisabled ? 'disabled' : ''}>${ICON.whatsapp} ${esc(t('predictor.share'))}</button>`
+                : ''
+            }
           </div>
           <span class="predictor-hint">${ICON.lock} ${t('predictor.hint')}</span>
         </div>
@@ -3681,6 +3993,16 @@
         : `<span class="save-chip">${t('predictor.statusUnsaved')}</span>`;
     }
 
+    const shareBtn = $('#share-prediction-btn');
+    if (shareBtn) {
+      shareBtn.disabled = !p.saved || p.dirty;
+      shareBtn.title = !p.saved
+        ? t('predictor.shareNeedSaved')
+        : p.dirty
+          ? t('predictor.shareDirtyHint')
+          : t('predictor.shareTitle');
+    }
+
     $$('#view-home [data-step]').forEach((button) => {
       const side = button.dataset.side;
       const value = side === 'home' ? p.home : p.away;
@@ -4487,6 +4809,11 @@
       const installBtn = event.target.closest('[data-install-app]');
       if (installBtn) {
         await handleInstallApp();
+        return;
+      }
+      const sharePredictionBtn = event.target.closest('[data-share-prediction]');
+      if (sharePredictionBtn) {
+        await handleSharePrediction(sharePredictionBtn.dataset.sharePrediction);
         return;
       }
       const shareBtn = event.target.closest('[data-share-whatsapp]');

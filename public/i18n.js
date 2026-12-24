@@ -232,6 +232,14 @@
     'share.message':
       '⚽ Juega a La Porra del Jávea: acierta el resultado de cada jornada y compite con la afición. Gratis y sin apuestas.',
 
+    'sharePrediction.by': 'La apuesta de {name}',
+    'sharePrediction.label': 'Mi pronóstico',
+    'sharePrediction.cta': '¿Te atreves con el tuyo?',
+    'sharePrediction.ctaSub': 'Entra, pronostica gratis y compite con la afición.',
+    'sharePrediction.finePrint': 'Gratis · Sin apuestas ni dinero real',
+    'sharePrediction.message':
+      '⚽ Mi apuesta para {home} – {away} (Jornada {n}): {homeGoals}–{awayGoals}. ¿Te atreves con la tuya?',
+
     'ticket.plenoBadge': 'Pleno = {points} pts',
     'ticket.nextMatch': 'Próximo partido',
     'ticket.open': 'Abierto',
@@ -310,6 +318,12 @@
     'predictor.hint': 'Puedes cambiarlo hasta el inicio del partido.',
     'predictor.savedToast':
       'Pronóstico guardado. Puedes cambiarlo hasta el inicio del partido.',
+    'predictor.share': 'Compartir mi apuesta',
+    'predictor.shareAria': 'Compartir mi apuesta por WhatsApp',
+    'predictor.shareTitle': 'Compartir mi apuesta por WhatsApp',
+    'predictor.shareDirtyHint':
+      'Guarda los cambios para compartir tu apuesta actualizada.',
+    'predictor.shareNeedSaved': 'Guarda tu pronóstico antes de compartirlo.',
 
     'predictions.eyebrow': 'Pronósticos',
     'predictions.title': 'Marcadores más repetidos.',
@@ -860,6 +874,14 @@
     'share.message':
       '⚽ Play La Porra del Jávea: call the score of every matchday and compete with the fans. Free and no betting.',
 
+    'sharePrediction.by': '{name}’s pick',
+    'sharePrediction.label': 'My prediction',
+    'sharePrediction.cta': 'Think you can call it?',
+    'sharePrediction.ctaSub': 'Join free, call the score and compete with the fans.',
+    'sharePrediction.finePrint': 'Free · No betting or real money',
+    'sharePrediction.message':
+      '⚽ My pick for {home} – {away} (Matchday {n}): {homeGoals}–{awayGoals}. Think you can call it?',
+
     'ticket.plenoBadge': 'Exact score = {points} pts',
     'ticket.nextMatch': 'Next match',
     'ticket.open': 'Open',
@@ -937,6 +959,12 @@
     'predictor.hint': 'You can change it until kick-off.',
     'predictor.savedToast':
       'Prediction saved. You can change it until kick-off.',
+    'predictor.share': 'Share my pick',
+    'predictor.shareAria': 'Share my pick on WhatsApp',
+    'predictor.shareTitle': 'Share my pick on WhatsApp',
+    'predictor.shareDirtyHint':
+      'Save your changes to share your updated pick.',
+    'predictor.shareNeedSaved': 'Save your prediction before sharing it.',
 
     'predictions.eyebrow': 'Predictions',
     'predictions.title': 'Most repeated scorelines.',

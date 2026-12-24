@@ -279,6 +279,23 @@ p {
   border-color: var(--line-strong);
 }
 
+.btn-whatsapp {
+  background: #25d366;
+  color: #fff;
+  box-shadow: 0 12px 26px -14px rgba(18, 140, 70, 0.85);
+}
+
+.btn-whatsapp:hover {
+  background: #1fb958;
+  box-shadow: 0 16px 30px -14px rgba(18, 140, 70, 0.9);
+}
+
+.btn-whatsapp .icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+}
+
 .link-inline {
   padding: 0;
   border: 0;
@@ -4726,6 +4743,10 @@ p {
   .btn-save {
     flex: 1;
     min-width: 0;
+  }
+
+  .btn-share-prediction {
+    width: 100%;
   }
 
   .predictor-hint {
