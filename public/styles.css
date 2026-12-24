@@ -5911,8 +5911,106 @@ p {
 
 .nav-toggle,
 .nav-link--login,
-.hero-lead--mobile {
+.hero-lead--mobile,
+.hero-mobile-actions {
   display: none;
+}
+
+.hero-mobile-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0.62rem 0.6rem;
+  border: 0;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease,
+    filter 0.16s ease;
+}
+
+.hero-mobile-btn .icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+}
+
+.hero-mobile-btn--install {
+  background: var(--ink);
+  color: #fff8ee;
+  box-shadow: 0 10px 22px -12px rgba(12, 35, 56, 0.55);
+}
+
+.hero-mobile-btn--share {
+  background: #25d366;
+  color: #fff;
+  box-shadow: 0 10px 22px -12px rgba(18, 140, 70, 0.55);
+}
+
+.hero-mobile-btn:active {
+  transform: translateY(1px);
+}
+
+.hero-mobile-btn:focus-visible {
+  outline: 3px solid rgba(232, 93, 69, 0.45);
+  outline-offset: 2px;
+}
+
+.install-card .install-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  counter-reset: install-step;
+}
+
+.install-card .install-steps li {
+  position: relative;
+  padding: 12px 14px 12px 56px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  counter-increment: install-step;
+}
+
+.install-card .install-steps li::before {
+  content: counter(install-step);
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff8ee;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.install-card .install-note {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--gold-soft);
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  line-height: 1.5;
 }
 
 /* El calendario completo queda plegado por defecto en todos los tamaños. */
@@ -6269,6 +6367,17 @@ p {
     margin: 0 0 20px;
     font-size: 0.95rem;
     line-height: 1.6;
+  }
+
+  .hero-mobile-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin: 0 0 18px;
+  }
+
+  .hero-mobile-btn {
+    width: 100%;
   }
 
   .hero-ctas {

@@ -208,6 +208,29 @@
     'hero.trustFree': 'Gratis para siempre',
     'hero.trustNoBetting': 'Sin apuestas ni dinero real',
     'hero.trustByFan': 'Hecha por un aficionado',
+    'hero.installApp': 'Instalar app',
+    'hero.installAppAria': 'Instalar La Porra del Jávea en tu móvil',
+    'hero.shareWhatsapp': 'Compartir',
+    'hero.shareWhatsappAria': 'Compartir La Porra del Jávea por WhatsApp',
+
+    'install.badge': 'Instalar app',
+    'install.title': 'Llévala en tu móvil',
+    'install.lead':
+      'Añádela a la pantalla de inicio para abrirla como una app, sin pasar por la tienda.',
+    'install.iosStepsHtml':
+      '<li>Abre esta página en <strong>Safari</strong>.</li><li>Toca el botón <strong>Compartir</strong> (el cuadrado con la flecha).</li><li>Elige <strong>«Añadir a pantalla de inicio»</strong> y pulsa <strong>Añadir</strong>.</li>',
+    'install.androidStepsHtml':
+      '<li>Abre esta página en <strong>Chrome</strong>.</li><li>Toca el menú <strong>⋮</strong> arriba a la derecha.</li><li>Elige <strong>«Instalar app»</strong> o <strong>«Añadir a pantalla de inicio»</strong>.</li>',
+    'install.otherStepsHtml':
+      '<li>Abre el menú de tu navegador.</li><li>Elige <strong>«Instalar app»</strong> o <strong>«Añadir a pantalla de inicio»</strong>.</li>',
+    'install.inAppNote':
+      'Si lo has abierto desde WhatsApp, Instagram u otra app, ábrelo primero en tu navegador para poder añadirlo a la pantalla de inicio.',
+    'install.installed': 'La app ya está instalada en tu dispositivo.',
+    'install.accepted': '¡Listo! La Porra del Jávea ya está en tu pantalla de inicio.',
+    'install.dismissed': 'Instalación cancelada. Puedes intentarlo cuando quieras.',
+
+    'share.message':
+      '⚽ Juega a La Porra del Jávea: acierta el resultado de cada jornada y compite con la afición. Gratis y sin apuestas.',
 
     'ticket.plenoBadge': 'Pleno = {points} pts',
     'ticket.nextMatch': 'Próximo partido',
@@ -813,6 +836,29 @@
     'hero.trustFree': 'Free forever',
     'hero.trustNoBetting': 'No betting or real money',
     'hero.trustByFan': 'Made by a fan',
+    'hero.installApp': 'Install app',
+    'hero.installAppAria': 'Install La Porra del Jávea on your phone',
+    'hero.shareWhatsapp': 'Share',
+    'hero.shareWhatsappAria': 'Share La Porra del Jávea on WhatsApp',
+
+    'install.badge': 'Install app',
+    'install.title': 'Keep it on your phone',
+    'install.lead':
+      'Add it to your home screen to open it like an app, without going through any store.',
+    'install.iosStepsHtml':
+      '<li>Open this page in <strong>Safari</strong>.</li><li>Tap the <strong>Share</strong> button (the square with an arrow).</li><li>Choose <strong>“Add to Home Screen”</strong> and tap <strong>Add</strong>.</li>',
+    'install.androidStepsHtml':
+      '<li>Open this page in <strong>Chrome</strong>.</li><li>Tap the <strong>⋮</strong> menu at the top right.</li><li>Choose <strong>“Install app”</strong> or <strong>“Add to Home screen”</strong>.</li>',
+    'install.otherStepsHtml':
+      '<li>Open your browser menu.</li><li>Choose <strong>“Install app”</strong> or <strong>“Add to Home screen”</strong>.</li>',
+    'install.inAppNote':
+      'If you opened this from WhatsApp, Instagram or another app, open it in your browser first to add it to your home screen.',
+    'install.installed': 'The app is already installed on your device.',
+    'install.accepted': 'Done! La Porra del Jávea is now on your home screen.',
+    'install.dismissed': 'Installation cancelled. You can try again whenever you like.',
+
+    'share.message':
+      '⚽ Play La Porra del Jávea: call the score of every matchday and compete with the fans. Free and no betting.',
 
     'ticket.plenoBadge': 'Exact score = {points} pts',
     'ticket.nextMatch': 'Next match',

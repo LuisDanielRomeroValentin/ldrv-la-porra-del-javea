@@ -117,6 +117,9 @@
     chart: svg('<path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 2 5-6"/>'),
     megaphone: svg('<path d="m3 11 18-5v12L3 13z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>'),
     database: svg('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/>'),
+    install: svg('<path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M4 20h16"/>'),
+    whatsapp:
+      '<svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.15-1.18-.06-.11-.22-.17-.47-.29z"/></svg>',
   };
 
   // ---------- Estado de la interfaz ----------
@@ -140,6 +143,8 @@
     refreshing: false,
     refreshQueued: false,
     confirmAction: null,
+    deferredInstallPrompt: null,
+    installPromptAccepted: false,
   };
 
   // ---------- Referencias del DOM ----------
@@ -215,6 +220,10 @@
     confirmMessage: $('#confirm-message'),
     confirmOk: $('#confirm-ok'),
     confirmCancel: $('#confirm-cancel'),
+
+    installDialog: $('#install-dialog'),
+    installSteps: $('#install-steps'),
+    installNote: $('#install-note'),
   };
 
   const APP_NAME = 'La Porra del Jávea';
@@ -1018,9 +1027,14 @@
             <p class="hero-lead hero-lead--desktop">
               ${t('hero.lead')}
             </p>
-            <p class="hero-lead hero-lead--mobile">
-              ${t('hero.leadMobile')}
-            </p>
+            <div class="hero-mobile-actions">
+              <button class="hero-mobile-btn hero-mobile-btn--install" type="button" data-install-app aria-label="${esc(t('hero.installAppAria'))}">
+                ${ICON.install}<span>${esc(t('hero.installApp'))}</span>
+              </button>
+              <button class="hero-mobile-btn hero-mobile-btn--share" type="button" data-share-whatsapp aria-label="${esc(t('hero.shareWhatsappAria'))}">
+                ${ICON.whatsapp}<span>${esc(t('hero.shareWhatsapp'))}</span>
+              </button>
+            </div>
             ${loginCta}
             <div class="trust-row">
               <span class="trust-item">${ICON.check} ${t('hero.trustFree')}</span>
@@ -1034,6 +1048,249 @@
         </div>
       </section>
     `;
+  }
+
+  // ---------- Instalar app y compartir ----------
+
+  function isStandaloneMode() {
+    return (
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function isIosDevice() {
+    const ua = navigator.userAgent || '';
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function isAndroidDevice() {
+    return /Android/i.test(navigator.userAgent || '');
+  }
+
+  function isInAppBrowser() {
+    return /(WhatsApp|Instagram|FBAN|FBAV|FB_IAB|Line\/|Twitter|TikTok)/i.test(navigator.userAgent || '');
+  }
+
+  function renderInstallHelp() {
+    if (!els.installSteps || !els.installNote) return;
+    const stepsKey = isIosDevice()
+      ? 'install.iosStepsHtml'
+      : isAndroidDevice()
+        ? 'install.androidStepsHtml'
+        : 'install.otherStepsHtml';
+    els.installSteps.innerHTML = t(stepsKey);
+    const showNote = isInAppBrowser();
+    els.installNote.textContent = showNote ? t('install.inAppNote') : '';
+    els.installNote.hidden = !showNote;
+  }
+
+  function openInstallHelp() {
+    renderInstallHelp();
+    openDialog(els.installDialog);
+  }
+
+  async function handleInstallApp() {
+    if (isStandaloneMode()) {
+      showToast(t('install.installed'), 'info');
+      return;
+    }
+    const promptEvent = ui.deferredInstallPrompt;
+    if (!promptEvent) {
+      openInstallHelp();
+      return;
+    }
+    ui.deferredInstallPrompt = null;
+    try {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice?.outcome === 'accepted') {
+        ui.installPromptAccepted = true;
+        showToast(t('install.accepted'), 'success');
+      } else if (choice?.outcome === 'dismissed') {
+        showToast(t('install.dismissed'), 'info');
+      }
+    } catch {
+      openInstallHelp();
+    }
+  }
+
+  function getShareUrl() {
+    return `${location.origin}${location.pathname}`;
+  }
+
+  function roundRectPath(ctx, x, y, width, height, radius) {
+    const r = Math.min(radius, width / 2, height / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + width, y, x + width, y + height, r);
+    ctx.arcTo(x + width, y + height, x, y + height, r);
+    ctx.arcTo(x, y + height, x, y, r);
+    ctx.arcTo(x, y, x + width, y, r);
+    ctx.closePath();
+  }
+
+  function drawShareCanvas() {
+    const width = 1200;
+    const height = 630;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    const background = ctx.createLinearGradient(0, 0, 0, height);
+    background.addColorStop(0, '#FFF8EE');
+    background.addColorStop(1, '#F3E8D6');
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, width, height);
+
+    const blob = (x, y, r, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    blob(1180, 60, 280, 'rgba(232, 93, 69, 0.14)');
+    blob(60, 640, 260, 'rgba(243, 199, 102, 0.2)');
+    blob(1160, 580, 150, 'rgba(14, 124, 116, 0.1)');
+
+    const lx = 72;
+    const ly = 72;
+    const ls = 140;
+    ctx.fillStyle = '#102A43';
+    roundRectPath(ctx, lx, ly, ls, ls, 42);
+    ctx.fill();
+    const logoCx = lx + ls / 2;
+    const logoCy = ly + ls / 2;
+    ctx.fillStyle = '#E85D45';
+    ctx.beginPath();
+    ctx.arc(logoCx, logoCy, ls * 0.328, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#F3C766';
+    ctx.beginPath();
+    ctx.arc(lx + ls * 0.75, ly + ls * 0.25, ls * 0.078, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFF8EE';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.round(ls * 0.66)}px Georgia, "Times New Roman", serif`;
+    ctx.fillText('P', logoCx, logoCy + ls * 0.03);
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#102A43';
+    ctx.font = '700 56px Georgia, "Times New Roman", serif';
+    ctx.fillText(APP_NAME, 240, 158);
+    ctx.fillStyle = '#445464';
+    ctx.font = '400 25px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('No oficial · Sin ánimo de lucro', 242, 205);
+
+    ctx.fillStyle = '#102A43';
+    ctx.font = '700 92px Georgia, "Times New Roman", serif';
+    const headlineLead = 'Acierta el ';
+    ctx.fillText(headlineLead, 72, 382);
+    const leadWidth = ctx.measureText(headlineLead).width;
+    ctx.fillStyle = '#E85D45';
+    ctx.font = 'italic 700 92px Georgia, "Times New Roman", serif';
+    ctx.fillText('resultado.', 72 + leadWidth, 382);
+
+    ctx.fillStyle = '#102A43';
+    ctx.font = '700 33px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('Cada semana, un partido y un pronóstico.', 72, 478);
+    ctx.fillStyle = '#445464';
+    ctx.font = '400 29px "Segoe UI", Arial, sans-serif';
+    ctx.fillText('Gratis, sin apuestas ni dinero real.', 72, 526);
+
+    const urlText = getShareUrl().replace(/^https?:\/\//i, '').replace(/\/$/, '');
+    let urlFontSize = 23;
+    ctx.font = `700 ${urlFontSize}px "Segoe UI", Arial, sans-serif`;
+    while (ctx.measureText(urlText).width > width - 240 && urlFontSize > 14) {
+      urlFontSize -= 1;
+      ctx.font = `700 ${urlFontSize}px "Segoe UI", Arial, sans-serif`;
+    }
+    const pillWidth = Math.min(ctx.measureText(urlText).width + 48, width - 144);
+    ctx.fillStyle = '#102A43';
+    roundRectPath(ctx, 72, 558, pillWidth, 48, 24);
+    ctx.fill();
+    ctx.fillStyle = '#FFF8EE';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(urlText, 96, 583);
+
+    return canvas;
+  }
+
+  let shareFilePromise = null;
+
+  function buildShareFile() {
+    if (!shareFilePromise) {
+      shareFilePromise = new Promise((resolve) => {
+        const canvas = drawShareCanvas();
+        if (!canvas || typeof canvas.toBlob !== 'function') {
+          resolve(null);
+          return;
+        }
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            resolve(null);
+            return;
+          }
+          try {
+            resolve(new File([blob], 'la-porra-del-javea.png', { type: 'image/png' }));
+          } catch {
+            resolve(null);
+          }
+        }, 'image/png');
+      }).catch(() => null);
+    }
+    return shareFilePromise;
+  }
+
+  async function handleShareWhatsapp() {
+    const url = getShareUrl();
+    const text = `${t('share.message')} ${url}`;
+    if (typeof navigator.share === 'function') {
+      let file = null;
+      try {
+        file = await buildShareFile();
+      } catch {
+        file = null;
+      }
+      if (
+        file &&
+        typeof navigator.canShare === 'function' &&
+        navigator.canShare({ files: [file] })
+      ) {
+        try {
+          await navigator.share({ title: APP_NAME, text, url, files: [file] });
+          return;
+        } catch (error) {
+          if (error && error.name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.share({ title: APP_NAME, text, url });
+        return;
+      } catch (error) {
+        if (error && error.name === 'AbortError') return;
+      }
+    }
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    const opened = window.open(waUrl, '_blank');
+    if (opened) {
+      try {
+        opened.opener = null;
+      } catch {
+        /* ventana no accesible */
+      }
+    } else {
+      window.location.href = waUrl;
+    }
+  }
+
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
   function renderTicket(next) {
@@ -3997,6 +4254,7 @@
     }
     if (els.termsDialog.open) els.termsContent.innerHTML = renderTermsContent();
     if (els.termsGateDialog.open) updateTermsGateText();
+    if (els.installDialog?.open) renderInstallHelp();
     if (els.matchDialog.open) {
       showMatchAlert('');
       applyMatchDialogTexts();
@@ -4087,6 +4345,17 @@
 
     window.addEventListener('resize', () => {
       if (window.innerWidth > 860 && isMobileMenuOpen()) closeMobileMenu();
+    });
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      ui.deferredInstallPrompt = event;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      ui.deferredInstallPrompt = null;
+      if (!ui.installPromptAccepted) showToast(t('install.accepted'), 'success');
+      ui.installPromptAccepted = false;
     });
 
     // Cerrar diálogos haciendo clic fuera (salvo la aceptación obligatoria de bases
@@ -4215,6 +4484,16 @@
 
     // Zona de juego (delegación)
     els.viewHome.addEventListener('click', async (event) => {
+      const installBtn = event.target.closest('[data-install-app]');
+      if (installBtn) {
+        await handleInstallApp();
+        return;
+      }
+      const shareBtn = event.target.closest('[data-share-whatsapp]');
+      if (shareBtn) {
+        await handleShareWhatsapp();
+        return;
+      }
       const scrollBtn = event.target.closest('[data-scroll-to]');
       if (scrollBtn) {
         event.preventDefault();
@@ -4473,6 +4752,7 @@
     applyStaticTranslations();
     updateLangSwitch();
     bindEvents();
+    registerServiceWorker();
     try {
       if (window.PORRA_BACKEND_READY) {
         try {

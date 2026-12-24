@@ -4,12 +4,34 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#102A43" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="La Porra" />
     <title>La Porra del Jávea · Porra de fútbol no oficial y sin ánimo de lucro</title>
     <meta
       name="description"
       content="La Porra del Jávea es un proyecto independiente, gratuito y sin ánimo de lucro, sin relación con el CD Jávea. Sin apuestas ni dinero real: acierta el resultado, suma puntos y sube en la clasificación."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="La Porra del Jávea" />
+    <meta property="og:title" content="La Porra del Jávea" />
+    <meta
+      property="og:description"
+      content="Cada semana, un partido y un pronóstico. Sin apuestas ni dinero: solo tus goles, tus puntos y el orgullo de liderar la clasificación de la afición."
+    />
+    <meta property="og:url" content="https://luisdanielromerovalentin.github.io/ldrv-la-porra-del-javea/" />
+    <meta property="og:image" content="https://luisdanielromerovalentin.github.io/ldrv-la-porra-del-javea/share-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="La Porra del Jávea" />
+    <meta name="twitter:description" content="Cada semana, un partido y un pronóstico. Gratis y sin apuestas." />
+    <meta name="twitter:image" content="https://luisdanielromerovalentin.github.io/ldrv-la-porra-del-javea/share-image.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -375,6 +397,27 @@
         <div class="modal-actions">
           <button class="btn btn-ghost" id="confirm-cancel" type="button" data-i18n="common.cancel">Cancelar</button>
           <button class="btn btn-danger" id="confirm-ok" type="button" data-i18n="common.confirm">Confirmar</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Instalar app en el móvil -->
+    <dialog id="install-dialog" class="modal modal--small" aria-labelledby="install-title">
+      <div class="modal-card install-card">
+        <button class="modal-close" type="button" data-close-dialog="install-dialog" aria-label="Cerrar" data-i18n-aria-label="common.close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+        <div class="modal-head">
+          <span class="modal-badge" data-i18n="install.badge">Instalar app</span>
+          <h2 id="install-title" data-i18n="install.title">Llévala en tu móvil</h2>
+          <p data-i18n="install.lead">
+            Añádela a la pantalla de inicio para abrirla como una app, sin pasar por la tienda.
+          </p>
+        </div>
+        <ol class="install-steps" id="install-steps"></ol>
+        <p class="fine-print install-note" id="install-note"></p>
+        <div class="modal-actions">
+          <button class="btn btn-primary btn-block" type="button" data-close-dialog="install-dialog" data-i18n="common.close">Cerrar</button>
         </div>
       </div>
     </dialog>
