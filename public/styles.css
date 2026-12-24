@@ -4746,7 +4746,7 @@ p {
   }
 
   .btn-share-prediction {
-    width: 100%;
+    display: none;
   }
 
   .predictor-hint {
@@ -5975,6 +5975,13 @@ p {
   background: #25d366;
   color: #fff;
   box-shadow: 0 10px 22px -12px rgba(18, 140, 70, 0.55);
+}
+
+.hero-mobile-btn--prediction {
+  grid-column: 1 / -1;
+  background: var(--coral);
+  color: #fff;
+  box-shadow: 0 10px 22px -12px rgba(232, 93, 69, 0.75);
 }
 
 .hero-mobile-btn:active {

@@ -1,6 +1,6 @@
 /* La Porra del Jávea · service worker mínimo para instalar la web como app */
 
-const CACHE_NAME = 'porra-javea-v1';
+const CACHE_NAME = 'porra-javea-v2';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -49,7 +49,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.includes('/api/')) return;
 
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: 'no-cache' })
       .then((response) => {
         if (response && response.ok && response.type === 'basic') {
           const copy = response.clone();

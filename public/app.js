@@ -854,6 +854,19 @@
     return (ui.state?.matches ?? []).find((match) => match.id === id) ?? null;
   }
 
+  function getShareablePrediction() {
+    if (!ui.state?.viewer) return null;
+    const openMatches = getOpenMatches();
+    if (openMatches.length === 0) return null;
+    const match = openMatches.find((candidate) => candidate.id === ui.predictor.matchId) || openMatches[0];
+    const saved = match?.myPrediction;
+    if (!saved) return null;
+    return {
+      match,
+      prediction: { homeGoals: saved.homeGoals, awayGoals: saved.awayGoals },
+    };
+  }
+
   function loadPredictor(match) {
     const saved = match?.myPrediction
       ? { home: match.myPrediction.homeGoals, away: match.myPrediction.awayGoals }
@@ -1007,6 +1020,7 @@
   function renderHero() {
     const viewer = ui.state.viewer;
     const next = getOpenMatches()[0];
+    const shareable = getShareablePrediction();
     const loginCta = viewer
       ? ''
       : `<div class="hero-ctas">
@@ -1034,6 +1048,13 @@
               <button class="hero-mobile-btn hero-mobile-btn--share" type="button" data-share-whatsapp aria-label="${esc(t('hero.shareWhatsappAria'))}">
                 ${ICON.whatsapp}<span>${esc(t('hero.shareWhatsapp'))}</span>
               </button>
+              ${
+                shareable
+                  ? `<button class="hero-mobile-btn hero-mobile-btn--prediction" type="button" data-share-prediction="${esc(shareable.match.id)}" aria-label="${esc(t('predictor.shareAria'))}">
+                      ${ICON.whatsapp}<span>${esc(t('predictor.share'))}</span>
+                    </button>`
+                  : ''
+              }
             </div>
             ${loginCta}
             <div class="trust-row">
@@ -1591,7 +1612,14 @@
 
   function registerServiceWorker() {
     if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloading) return;
+      reloading = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
   }
 
   function renderTicket(next) {
